@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Topstep CME 세션 유동성 돌파 스캐너</title>
+<title>Topstep CME 세션 · 상위 유동성 스캐너</title>
 <style>
 :root {
   --bg: #0c0c0d; --card: #141416; --card2: #1c1c1f; --card3: #252529;
@@ -32,7 +32,7 @@ button.blue { background: var(--blue); color: #082f49; border-color: var(--blue)
 button.active-tf { background: var(--blue); color: #082f49; border-color: var(--blue); }
 button.alert-on { background: rgba(239,68,68,0.22); color: #fca5a5; border-color: var(--red); }
 
-.alert-bar { display: none; align-items: center; gap: 8px; overflow-x: auto; background: rgba(239,68,68,0.10); border: 1px solid rgba(239,68,68,0.38); border-radius: 8px; padding: 5px 10px; margin-bottom: 7px; flex-shrink: 0; white-space: nowrap; }
+.alert-bar { display: none; align-items: center; gap: 8px; overflow-x: auto; background: rgba(239,68,68,0.10); border: 1px solid rgba(239,68,68,0.38); border-radius: 8px; padding: 5px 10px; margin-bottom: 6px; flex-shrink: 0; white-space: nowrap; }
 .alert-bar.show { display: flex; }
 .alert-chip { display: inline-flex; align-items: center; gap: 5px; background: var(--card2); border: 1px solid rgba(239,68,68,0.45); border-radius: 6px; padding: 3px 8px; font-size: 11px; font-weight: 700; cursor: pointer; }
 .alert-chip:hover { border-color: var(--blue); }
@@ -43,20 +43,22 @@ button.alert-on { background: rgba(239,68,68,0.22); color: #fca5a5; border-color
 .fg input[type=checkbox] { width: auto; cursor: pointer; }
 .sniper-chk { color: #fca5a5 !important; font-weight: 700; }
 
-.main { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(360px, 1fr); gap: 10px; flex: 1; min-height: 0; }
+.main { display: grid; grid-template-columns: minmax(0, 1.58fr) minmax(360px, 1fr); gap: 10px; flex: 1; min-height: 0; }
 @media (max-width: 1060px) { .main { grid-template-columns: 1fr; overflow: auto; } body { height: auto; overflow: auto; } }
 
-.tbl-wrap { background: var(--card); border: 1px solid var(--border); border-radius: 9px; overflow: auto; display: flex; flex-direction: column; }
+/* Left Column: Table + Live Breach Log */
+.left-col { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.tbl-wrap { background: var(--card); border: 1px solid var(--border); border-radius: 9px; overflow: auto; flex: 1; min-height: 180px; }
 table { width: 100%; border-collapse: collapse; white-space: nowrap; }
-th { position: sticky; top: 0; background: var(--card2); color: var(--muted); font-size: 10.5px; font-weight: 600; text-align: right; padding: 8px 9px; border-bottom: 1px solid var(--border); cursor: pointer; user-select: none; z-index: 2; }
+th { position: sticky; top: 0; background: var(--card2); color: var(--muted); font-size: 10.5px; font-weight: 600; text-align: right; padding: 8px 8px; border-bottom: 1px solid var(--border); cursor: pointer; user-select: none; z-index: 2; }
 th:first-child, td:first-child { text-align: left; }
-td { padding: 8px 9px; text-align: right; border-bottom: 1px solid rgba(255,255,255,0.04); font-variant-numeric: tabular-nums; }
+td { padding: 7.5px 8px; text-align: right; border-bottom: 1px solid rgba(255,255,255,0.04); font-variant-numeric: tabular-nums; }
 tr.row { cursor: pointer; transition: background 0.1s; }
 tr.row:hover { background: rgba(255,255,255,0.05); }
 tr.row.sel { background: rgba(56,189,248,0.14); outline: 1px solid rgba(56,189,248,0.35); }
 tr.row.breach-row { background: rgba(239,68,68,0.09); }
 .coin-cell { display: flex; flex-direction: column; gap: 1px; }
-.coin-main { display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 13px; }
+.coin-main { display: flex; align-items: center; gap: 5px; font-weight: 800; font-size: 12.5px; }
 .coin-sub { font-size: 10px; color: var(--muted); }
 .tag { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; display: inline-block; }
 .tag.cat { background: var(--card3); color: var(--muted); font-size: 9.5px; padding: 1px 5px; }
@@ -64,6 +66,8 @@ tr.row.breach-row { background: rgba(239,68,68,0.09); }
 .tag.reclaim-l { background: rgba(16,185,129,0.24); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.55); }
 .tag.reclaim-s { background: rgba(249,115,22,0.24); color: #fdba74; border: 1px solid rgba(249,115,22,0.55); }
 .tag.near { background: rgba(245,158,11,0.18); color: var(--amber); border: 1px solid rgba(245,158,11,0.4); }
+.tag.conf { background: rgba(167,139,250,0.22); color: #d8b4fe; border: 1px solid rgba(167,139,250,0.5); margin-left: 4px; }
+.tag.htf { background: rgba(255,255,255,0.07); color: var(--text); border: 1px solid rgba(255,255,255,0.14); font-size: 9.5px; }
 .tag.s-asia { border-left: 3px solid var(--asia); }
 .tag.s-london { border-left: 3px solid var(--london); }
 .tag.s-ny { border-left: 3px solid var(--ny); }
@@ -75,6 +79,17 @@ tr.row.breach-row { background: rgba(239,68,68,0.09); }
 @keyframes fUp { 0% { color: #34d399; background: rgba(16,185,129,0.20); } 100% { background: transparent; } }
 @keyframes fDn { 0% { color: #f87171; background: rgba(239,68,68,0.20); } 100% { background: transparent; } }
 .empty { text-align: center; padding: 28px; color: var(--muted); }
+
+/* Live History Log Panel */
+.log-box { background: var(--card); border: 1px solid var(--border); border-radius: 9px; height: 148px; flex-shrink: 0; display: flex; flex-direction: column; overflow: hidden; }
+.log-hdr { display: flex; justify-content: space-between; align-items: center; padding: 5px 10px; background: var(--card2); border-bottom: 1px solid var(--border); font-size: 11px; font-weight: 700; color: var(--muted); }
+.log-hdr button { padding: 2px 7px; font-size: 10px; }
+.log-list { overflow-y: auto; flex: 1; padding: 4px 6px; display: flex; flex-direction: column; gap: 3px; }
+.log-item { display: flex; align-items: center; gap: 8px; padding: 4px 8px; border-radius: 6px; background: rgba(255,255,255,0.025); cursor: pointer; font-size: 11.5px; transition: background 0.1s; }
+.log-item:hover { background: rgba(255,255,255,0.07); }
+.log-time { color: var(--muted); font-size: 10.5px; font-variant-numeric: tabular-nums; min-width: 44px; }
+.log-sym { font-weight: 800; min-width: 72px; }
+.log-px { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; font-size: 11px; }
 
 /* Right Panel */
 .panel { background: var(--card); border: 1px solid var(--border); border-radius: 9px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
@@ -88,7 +103,7 @@ tr.row.breach-row { background: rgba(239,68,68,0.09); }
 .tf-btns button { padding: 3px 8px; font-size: 11px; }
 .chart-box { position: relative; width: 100%; height: 235px; background: #101012; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; flex-shrink: 0; }
 canvas { width: 100%; height: 100%; display: block; }
-.chart-leg { display: flex; gap: 8px; font-size: 10px; color: var(--muted); flex-wrap: wrap; }
+.chart-leg { display: flex; gap: 7px; font-size: 10px; color: var(--muted); flex-wrap: wrap; }
 .dot { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 3px; vertical-align: middle; }
 
 .calc { background: var(--card2); border: 1px solid var(--border); border-radius: 8px; padding: 9px 10px; display: flex; flex-direction: column; gap: 7px; }
@@ -116,13 +131,12 @@ canvas { width: 100%; height: 100%; display: block; }
 
 <div class="top">
   <div class="brand">
-    <h1>Topstep CME 세션 유동성 돌파 스캐너</h1>
-    <span id="liveBadge" class="pill ws">실시간 피드 연결 중...</span>
+    <h1>Topstep CME 세션 · 상위 유동성 스캐너</h1>
+    <span id="liveBadge" class="pill ws">실시간 연결 중...</span>
     <span id="apiBadge" class="pill">스캔 대기</span>
     <div class="thermo">
       <span>현재 세션: <b id="tSess">-</b></span>
       <span>KST: <b id="tClock">-</b></span>
-      <span style="font-size:10px">피드: Hyperliquid 실시간 프록시</span>
     </div>
   </div>
   <div class="actions">
@@ -139,7 +153,7 @@ canvas { width: 100%; height: 100%; display: block; }
 
 <div class="filters">
   <div class="fg">종목 범위:
-    <select id="fScope" onchange="renderTable()">
+    <select id="fScope" onchange="renderTable();renderLog()">
       <option value="topstep" selected>Topstep CME 종목만 (지수·금속·에너지·크립토)</option>
       <option value="all_xyz">Topstep + 미국주식(NVDA·GOOGL 등) 전체</option>
     </select>
@@ -156,29 +170,42 @@ canvas { width: 100%; height: 100%; display: block; }
     </select>
   </div>
   <label class="fg sniper-chk" style="cursor:pointer" title="세션 고저점을 방금 뚫었거나 0.5% 이내 임박 종목만">
-    <input id="fBreachOnly" type="checkbox" onchange="renderTable()"/> 🚨 세션 돌파·임박만
+    <input id="fBreachOnly" type="checkbox" onchange="renderTable()"/> 🚨 돌파·임박만
   </label>
   <span id="cntInfo" style="margin-left:auto;color:var(--muted);font-size:11px"></span>
 </div>
 
 <div class="main">
-  <!-- LEFT TABLE -->
-  <div class="tbl-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th onclick="sortBy('cme_sym')">Topstep 종목</th>
-          <th onclick="sortBy('sess_priority')" style="text-align:left">세션 유동성 돌파 · 거리 (Asia/Lon/NY)</th>
-          <th onclick="sortBy('mark_px')">실시간가</th>
-          <th onclick="sortBy('chg_24h_pct')">24h등락</th>
-          <th onclick="sortBy('range_24h_pct')">일중변동폭</th>
-          <th onclick="sortBy('tickVal')">마이크로 1틱 · $100 폭</th>
-          <th onclick="sortBy('vol_24h_m')">거래대금($M)</th>
-          <th onclick="sortBy('rvol')">RVOL</th>
-        </tr>
-      </thead>
-      <tbody id="tbody"><tr><td colspan="8" class="empty">Topstep CME 실시간 피드 불러오는 중...</td></tr></tbody>
-    </table>
+  <!-- LEFT COLUMN: TABLE + LIVE BREACH LOG -->
+  <div class="left-col">
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th onclick="sortBy('cme_sym')">Topstep 종목</th>
+            <th onclick="sortBy('sess_priority')" style="text-align:left">세션 유동성 돌파 · 💎상위중첩</th>
+            <th onclick="sortBy('htf_dist_pct')" style="text-align:left">상위 유동성 (4H·PDH/L)</th>
+            <th onclick="sortBy('mark_px')">실시간가</th>
+            <th onclick="sortBy('chg_24h_pct')">24h등락</th>
+            <th onclick="sortBy('tickVal')">마이크로 1틱 · $100 폭</th>
+            <th onclick="sortBy('vol_24h_m')">거래대금</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"><tr><td colspan="7" class="empty">Topstep CME 실시간 피드 불러오는 중...</td></tr></tbody>
+      </table>
+    </div>
+
+    <!-- #3: REAL-TIME SESSION BREACH & RECLAIM HISTORY LOG -->
+    <div class="log-box">
+      <div class="log-hdr">
+        <span>📝 실시간 세션 돌파 · 복귀 히스토리 로그 (클릭 시 차트 이동)</span>
+        <div style="display:flex;gap:6px;align-items:center">
+          <span id="logCnt" style="font-weight:500">0건</span>
+          <button onclick="clearLog()">초기화</button>
+        </div>
+      </div>
+      <div id="logList" class="log-list"><div style="padding:14px;text-align:center;color:var(--muted);font-size:11px">최근 12시간 내 세션 돌파·복귀 이벤트를 수집 중...</div></div>
+    </div>
   </div>
 
   <!-- RIGHT PANEL -->
@@ -205,9 +232,10 @@ canvas { width: 100%; height: 100%; display: block; }
       </div>
       <div class="chart-leg">
         <span><i class="dot" style="background:var(--asia)"></i>Asia</span>
-        <span><i class="dot" style="background:var(--london)"></i>London</span>
+        <span><i class="dot" style="background:var(--london)"></i>Lon</span>
         <span><i class="dot" style="background:var(--ny)"></i>NY</span>
-        <span><i class="dot" style="background:rgba(20,184,166,0.65)"></i>FVG</span>
+        <span><i class="dot" style="background:#ef4444"></i>4H 고</span>
+        <span><i class="dot" style="background:#a78bfa"></i>PDH/L</span>
       </div>
     </div>
 
@@ -224,9 +252,9 @@ canvas { width: 100%; height: 100%; display: block; }
         </div>
       </div>
       <div class="presets">
-        <button onclick="applyPreset('session')">가까운 세션 유동성 기준</button>
+        <button onclick="applyPreset('session')">가까운 세션 유동성</button>
+        <button onclick="applyPreset('htf')">가까운 상위 유동성</button>
         <button onclick="applyPreset('fvg')">가까운 FVG 50%</button>
-        <button onclick="applyPreset('now')">현재가 + 1.5 ATR</button>
       </div>
       <div class="c-grid">
         <div class="c-field"><label>1회 허용 손실 ($)</label><input id="cRiskUsd" type="number" value="300" step="50" oninput="saveCalcPrefs();updateCalc()"/></div>
@@ -252,7 +280,6 @@ canvas { width: 100%; height: 100%; display: block; }
 <div id="toast" class="toast">복사되었습니다</div>
 
 <script>
-// Map Hyperliquid xyz / native symbols -> Topstep CME Instruments & Point Multipliers
 const TOPSTEP_MAP = [
   { match: /^xyz:(XYZ100|NDX|NAS100|NQ)$/i, cme: 'NQ / MNQ', name: '나스닥 100', cat: '지수', tv: 'CME_MINI:NQ1!', microSym: 'MNQ', miniSym: 'NQ', microPt: 2, miniPt: 20, tickSize: 0.25, tickVal: 0.50, topstep: true },
   { match: /^xyz:(S&P500|SP500|SPX|US500|ES)$/i, cme: 'ES / MES', name: 'S&P 500', cat: '지수', tv: 'CME_MINI:ES1!', microSym: 'MES', miniSym: 'ES', microPt: 5, miniPt: 50, tickSize: 0.25, tickVal: 1.25, topstep: true },
@@ -271,9 +298,7 @@ const TOPSTEP_MAP = [
 ];
 
 function mapToTopstep(hlCoin) {
-  for (const m of TOPSTEP_MAP) {
-    if (m.match.test(hlCoin)) return m;
-  }
+  for (const m of TOPSTEP_MAP) if (m.match.test(hlCoin)) return m;
   if (hlCoin.startsWith('xyz:')) {
     const base = hlCoin.replace('xyz:', '');
     return { cme: base, name: base + ' (HIP-3)', cat: '주식', tv: 'NASDAQ:' + base, microSym: base, miniSym: base, microPt: 1, miniPt: 1, tickSize: 0.01, tickVal: 0.01, topstep: false };
@@ -281,24 +306,18 @@ function mapToTopstep(hlCoin) {
   return null;
 }
 
-let DATA = [];
+let DATA = [], EVENT_LOG = [];
+const logIdSet = new Set();
 let sortKey = 'sess_priority', sortAsc = true;
-let selectedCoin = null, chartTF = '15m', chartCandles = [], chartFvgs = [], chartSessLvls = [], chartAtr = 0;
-let calcDir = 1, isScanning = false, ws = null, alertOn = false;
+let selectedCoin = null, chartTF = '15m', chartCandles = [], chartFvgs = [], chartSessLvls = [], chartHtfLvls = [], chartAtr = 0;
+let calcDir = 1, isScanning = false, alertOn = false;
 const alertedKeys = new Set();
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-const fmtNY = new Intl.DateTimeFormat('en-US', {
-  timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit',
-  hour: '2-digit', minute: '2-digit', hour12: false
-});
-const fmtUTC = new Intl.DateTimeFormat('en-US', {
-  timeZone: 'UTC', year: 'numeric', month: '2-digit', day: '2-digit',
-  hour: '2-digit', minute: '2-digit', hour12: false
-});
-const fmtKST = new Intl.DateTimeFormat('ko-KR', {
-  timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
-});
+const fmtNY = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
+const fmtUTC = new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
+const fmtKST = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+const fmtKSTShort = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hour12: false });
 
 function getTzParts(tsMs, profile) {
   const parts = (profile === 'AMON' ? fmtNY : fmtUTC).formatToParts(new Date(tsMs));
@@ -325,10 +344,113 @@ function getActiveSessions(tsMs, profile) {
   return out;
 }
 
-function computeSessionLiquidity(cs15, profile, reclaimWait = 5) {
+// #2: AMON HTF Liquidity (4H confirmed pivotLeg=2 highs/lows + Prior Day PDH/PDL)
+function computeHtfLiquidity(cs15) {
+  if (!cs15 || cs15.length < 120) return [];
+  const levels = [];
+  const curPx = parseFloat(cs15[cs15.length - 1].c);
+
+  // 1) Previous Day High / Low (PDH / PDL by NY trading day 18:00 rollover)
+  const byDay = {};
+  cs15.forEach((b, idx) => {
+    const p = getTzParts(b.t + 6 * 3600000, 'AMON');
+    const dk = p.y + p.mo + p.d;
+    if (!byDay[dk]) byDay[dk] = { hi: -Infinity, lo: Infinity, endIdx: idx };
+    byDay[dk].hi = Math.max(byDay[dk].hi, parseFloat(b.h));
+    byDay[dk].lo = Math.min(byDay[dk].lo, parseFloat(b.l));
+    byDay[dk].endIdx = idx;
+  });
+  const dKeys = Object.keys(byDay).sort();
+  if (dKeys.length >= 2) {
+    const prevD = byDay[dKeys[dKeys.length - 2]];
+    // Check if untouched since prev day ended
+    const after = cs15.slice(prevD.endIdx + 1);
+    const pdhUntouched = !after.some(b => parseFloat(b.h) > prevD.hi);
+    const pdlUntouched = !after.some(b => parseFloat(b.l) < prevD.lo);
+    if (pdhUntouched) levels.push({ label: 'PDH', isHigh: true, price: prevD.hi, kind: 'PD' });
+    if (pdlUntouched) levels.push({ label: 'PDL', isHigh: false, price: prevD.lo, kind: 'PD' });
+  }
+
+  // 2) Resample 15m -> 4H (16 bars each) & find confirmed pivotLeg=2 highs/lows
+  const bars4h = [];
+  for (let i = 0; i + 15 < cs15.length; i += 16) {
+    const g = cs15.slice(i, i + 16);
+    bars4h.push({
+      h: Math.max(...g.map(x => parseFloat(x.h))),
+      l: Math.min(...g.map(x => parseFloat(x.l))),
+      endIdx15: i + 15
+    });
+  }
+  const leg = 2;
+  for (let i = leg; i < bars4h.length - leg; i++) {
+    let isHi = true, isLo = true;
+    for (let k = i - leg; k <= i + leg; k++) {
+      if (k === i) continue;
+      if (bars4h[k].h >= bars4h[i].h) isHi = false;
+      if (bars4h[k].l <= bars4h[i].l) isLo = false;
+    }
+    const confIdx = bars4h[i + leg].endIdx15;
+    const after = cs15.slice(confIdx + 1);
+    if (isHi && !after.some(b => parseFloat(b.h) > bars4h[i].h)) {
+      levels.push({ label: '4H 고점', isHigh: true, price: bars4h[i].h, kind: '4H' });
+    }
+    if (isLo && !after.some(b => parseFloat(b.l) < bars4h[i].l)) {
+      levels.push({ label: '4H 저점', isHigh: false, price: bars4h[i].l, kind: '4H' });
+    }
+  }
+  return levels;
+}
+
+function addLogEntry(tsMs, hlCoin, cmeSym, topstep, type, sess, isHigh, price, confluent) {
+  const id = hlCoin + '_' + type + '_' + sess + '_' + (isHigh ? 'H' : 'L') + '_' + Math.round(tsMs / 900000);
+  if (logIdSet.has(id)) return;
+  logIdSet.add(id);
+  EVENT_LOG.push({ tsMs, hlCoin, cmeSym, topstep, type, sess, isHigh, price, confluent });
+  EVENT_LOG.sort((a, b) => b.tsMs - a.tsMs);
+  if (EVENT_LOG.length > 60) EVENT_LOG.length = 60;
+}
+
+function clearLog() {
+  EVENT_LOG = [];
+  logIdSet.clear();
+  renderLog();
+}
+
+function renderLog() {
+  const scope = document.getElementById('fScope').value;
+  const rows = EVENT_LOG.filter(e => scope === 'all_xyz' || e.topstep);
+  document.getElementById('logCnt').textContent = rows.length + '건';
+  const el = document.getElementById('logList');
+  if (!rows.length) {
+    el.innerHTML = '<div style="padding:14px;text-align:center;color:var(--muted);font-size:11px">최근 12시간 내 세션 돌파·복귀 기록이 없습니다.</div>';
+    return;
+  }
+  el.innerHTML = rows.map(e => {
+    const sCls = e.sess === 'Asia' ? 's-asia' : (e.sess === 'London' ? 's-london' : 's-ny');
+    const bdg = e.type === 'BREACH'
+      ? '<span class="tag breach ' + sCls + '">🚨 ' + e.sess + ' ' + (e.isHigh ? '고점 돌파' : '저점 돌파') + '</span>'
+      : '<span class="tag ' + (e.isHigh ? 'reclaim-s' : 'reclaim-l') + ' ' + sCls + '">🎯 ' + e.sess + ' ' + (e.isHigh ? 'BSL 복귀' : 'SSL 복귀') + '</span>';
+    const cTag = e.confluent ? '<span class="tag conf">💎 중첩</span>' : '';
+    return '<div class="log-item" onclick="selectCoin(\'' + e.hlCoin + '\')">' +
+      '<span class="log-time">' + fmtKSTShort.format(new Date(e.tsMs)) + '</span>' +
+      '<span class="log-sym">' + e.cmeSym + '</span>' +
+      bdg + cTag +
+      '<span class="log-px">@ ' + fmtPx(e.price) + '</span>' +
+      '</div>';
+  }).join('');
+}
+
+function isConfluent(price, htfLevels) {
+  if (!htfLevels || !htfLevels.length) return false;
+  return htfLevels.some(h => Math.abs(h.price - price) / price * 100 <= 0.15);
+}
+
+function computeSessionLiquidity(cs15, profile, htfLevels, itemMeta, reclaimWait = 5) {
   if (!cs15 || cs15.length < 40) return { levels: [], bestEvent: null };
   const states = { Asia: { key: null, hi: 0, lo: 0 }, London: { key: null, hi: 0, lo: 0 }, NY: { key: null, hi: 0, lo: 0 } };
   const pool = [];
+  const cutoff12h = Date.now() - 12 * 3600 * 1000;
+
   for (let i = 0; i < cs15.length; i++) {
     const b = cs15[i], h = parseFloat(b.h), l = parseFloat(b.l), c = parseFloat(b.c);
     const act = getActiveSessions(b.t, profile);
@@ -347,12 +469,21 @@ function computeSessionLiquidity(cs15, profile, reclaimWait = 5) {
     for (let j = 0; j < pool.length; j++) {
       const lv = pool[j];
       if (lv.consumed) continue;
-      if (lv.breachedIdx === -1 && (lv.isHigh ? (h > lv.price) : (l < lv.price))) lv.breachedIdx = i;
+      if (lv.breachedIdx === -1 && (lv.isHigh ? (h > lv.price) : (l < lv.price))) {
+        lv.breachedIdx = i;
+        if (b.t >= cutoff12h) {
+          addLogEntry(b.t, itemMeta.hl_coin, itemMeta.cme_sym, itemMeta.topstep, 'BREACH', lv.sess, lv.isHigh, lv.price, isConfluent(lv.price, htfLevels));
+        }
+      }
       if (lv.breachedIdx !== -1) {
         const within = (i - lv.breachedIdx) <= reclaimWait;
         const reclaimed = lv.isHigh ? (c < lv.price) : (c > lv.price);
-        if (within && reclaimed) { lv.consumed = true; lv.reclaimedIdx = i; }
-        else if (!within) lv.consumed = true;
+        if (within && reclaimed) {
+          lv.consumed = true; lv.reclaimedIdx = i;
+          if (b.t >= cutoff12h) {
+            addLogEntry(b.t, itemMeta.hl_coin, itemMeta.cme_sym, itemMeta.topstep, 'RECLAIM', lv.sess, lv.isHigh, lv.price, isConfluent(lv.price, htfLevels));
+          }
+        } else if (!within) lv.consumed = true;
       }
     }
   }
@@ -365,25 +496,22 @@ function computeSessionLiquidity(cs15, profile, reclaimWait = 5) {
   let best = null;
   if (activeBreaches.length > 0) {
     const lv = activeBreaches.sort((a, b) => b.breachedIdx - a.breachedIdx)[0];
-    best = { type: 'BREACH', sess: lv.sess, isHigh: lv.isHigh, price: lv.price, dist: Math.abs(curPx - lv.price) / curPx * 100, priority: Math.abs(curPx - lv.price) / curPx * 10 };
+    best = { type: 'BREACH', sess: lv.sess, isHigh: lv.isHigh, price: lv.price, confluent: isConfluent(lv.price, htfLevels), dist: Math.abs(curPx - lv.price) / curPx * 100, priority: Math.abs(curPx - lv.price) / curPx * 10 };
   } else if (recentReclaims.length > 0) {
     const lv = recentReclaims.sort((a, b) => b.reclaimedIdx - a.reclaimedIdx)[0];
-    best = { type: 'RECLAIM', sess: lv.sess, isHigh: lv.isHigh, price: lv.price, dist: Math.abs(curPx - lv.price) / curPx * 100, priority: 10 + (lastIdx - lv.reclaimedIdx) };
+    best = { type: 'RECLAIM', sess: lv.sess, isHigh: lv.isHigh, price: lv.price, confluent: isConfluent(lv.price, htfLevels), dist: Math.abs(curPx - lv.price) / curPx * 100, priority: 10 + (lastIdx - lv.reclaimedIdx) };
   } else if (activeLvls.length > 0) {
     let closest = null, minD = 999;
     activeLvls.forEach(lv => {
       const d = Math.abs(lv.price - curPx) / curPx * 100;
       if (d < minD) { minD = d; closest = lv; }
     });
-    if (closest) best = { type: 'NEAR', sess: closest.sess, isHigh: closest.isHigh, price: closest.price, dist: minD, priority: 20 + minD };
+    if (closest) best = { type: 'NEAR', sess: closest.sess, isHigh: closest.isHigh, price: closest.price, confluent: isConfluent(closest.price, htfLevels), dist: minD, priority: 20 + minD };
   }
   return { levels: activeLvls.slice(-14), bestEvent: best };
 }
 
-try {
-  const ru = localStorage.getItem('ts_risk_usd');
-  if (ru) document.getElementById('cRiskUsd').value = ru;
-} catch(e) {}
+try { const ru = localStorage.getItem('ts_risk_usd'); if (ru) document.getElementById('cRiskUsd').value = ru; } catch(e) {}
 function saveCalcPrefs() { try { localStorage.setItem('ts_risk_usd', document.getElementById('cRiskUsd').value); } catch(e) {} }
 
 function playBeep(freq = 920) {
@@ -468,14 +596,34 @@ function renderSessBadge(ev) {
   if (!ev) return '<span style="color:var(--muted)">스캔 중...</span>';
   const sCls = ev.sess === 'Asia' ? 's-asia' : (ev.sess === 'London' ? 's-london' : 's-ny');
   const hl = ev.isHigh ? '고점' : '저점';
-  if (ev.type === 'BREACH') return '<span class="tag breach ' + sCls + '">🚨 ' + ev.sess + ' ' + hl + ' 돌파!</span>';
+  const conf = ev.confluent ? '<span class="tag conf" title="4H 피벗 또는 전일 고·저점(PDH/PDL)과 0.15% 이내 중첩">💎 중첩</span>' : '';
+  if (ev.type === 'BREACH') return '<span class="tag breach ' + sCls + '">🚨 ' + ev.sess + ' ' + hl + ' 돌파!</span>' + conf;
   if (ev.type === 'RECLAIM') {
     const rCls = ev.isHigh ? 'reclaim-s' : 'reclaim-l';
-    return '<span class="tag ' + rCls + ' ' + sCls + '">🎯 ' + ev.sess + ' ' + (ev.isHigh ? 'BSL 복귀' : 'SSL 복귀') + '</span>';
+    return '<span class="tag ' + rCls + ' ' + sCls + '">🎯 ' + ev.sess + ' ' + (ev.isHigh ? 'BSL 복귀' : 'SSL 복귀') + '</span>' + conf;
   }
   const dStr = ev.dist.toFixed(2) + '%';
-  if (ev.dist <= 0.5) return '<span class="tag near ' + sCls + '">⚡ ' + ev.sess + ' ' + hl + ' ' + dStr + '</span>';
-  return '<span style="color:var(--muted)">' + ev.sess + ' ' + hl + ' ' + dStr + '</span>';
+  if (ev.dist <= 0.5) return '<span class="tag near ' + sCls + '">⚡ ' + ev.sess + ' ' + hl + ' ' + dStr + '</span>' + conf;
+  return '<span style="color:var(--muted)">' + ev.sess + ' ' + hl + ' ' + dStr + '</span>' + conf;
+}
+
+function renderHtfBadge(item) {
+  if (!item.htf_nearest) return '<span style="color:var(--muted)">-</span>';
+  const h = item.htf_nearest;
+  const col = h.kind === 'PD' ? 'var(--purple)' : (h.isHigh ? 'var(--red)' : 'var(--asia)');
+  const cls = item.htf_dist_pct <= 0.4 ? 'tag near' : 'tag htf';
+  return '<span class="' + cls + '" style="border-left:3px solid ' + col + '">' + h.label + ' ' + item.htf_dist_pct.toFixed(2) + '%</span>';
+}
+
+function updateNearestHtf(item) {
+  if (!item.htf_levels || !item.htf_levels.length) { item.htf_nearest = null; item.htf_dist_pct = 99; return; }
+  let best = null, minD = 999;
+  item.htf_levels.forEach(h => {
+    const d = Math.abs(h.price - item.mark_px) / item.mark_px * 100;
+    if (d < minD) { minD = d; best = h; }
+  });
+  item.htf_nearest = best;
+  item.htf_dist_pct = minD;
 }
 
 function updateLivePrice(item, np) {
@@ -483,8 +631,8 @@ function updateLivePrice(item, np) {
   const dir = np > item.mark_px ? 'up' : 'dn';
   item.mark_px = np;
   if (item.prev_px > 0) item.chg_24h_pct = (np - item.prev_px) / item.prev_px * 100;
+  updateNearestHtf(item);
 
-  // Live breach check against untouched session levels
   if (item.sess_levels && item.sess_levels.length) {
     let breached = null, closest = null, minD = 999;
     for (const lv of item.sess_levels) {
@@ -493,12 +641,15 @@ function updateLivePrice(item, np) {
       if (d < minD) { minD = d; closest = lv; }
     }
     if (breached) {
-      item.sess_event = { type: 'BREACH', sess: breached.sess, isHigh: breached.isHigh, price: breached.price, dist: 0, priority: 0 };
+      const conf = isConfluent(breached.price, item.htf_levels);
+      item.sess_event = { type: 'BREACH', sess: breached.sess, isHigh: breached.isHigh, price: breached.price, confluent: conf, dist: 0, priority: 0 };
       item.sess_priority = 0;
+      addLogEntry(Date.now(), item.hl_coin, item.cme_sym, item.topstep, 'BREACH', breached.sess, breached.isHigh, breached.price, conf);
+      renderLog();
       fireBreachAlert(item.cme_sym, breached.sess + ' ' + (breached.isHigh ? '고점' : '저점') + ' 돌파!');
       renderAlertBar();
     } else if (item.sess_event && item.sess_event.type === 'NEAR' && closest) {
-      item.sess_event = { type: 'NEAR', sess: closest.sess, isHigh: closest.isHigh, price: closest.price, dist: minD, priority: 20 + minD };
+      item.sess_event = { type: 'NEAR', sess: closest.sess, isHigh: closest.isHigh, price: closest.price, confluent: isConfluent(closest.price, item.htf_levels), dist: minD, priority: 20 + minD };
       item.sess_priority = 20 + minD;
     }
   }
@@ -511,10 +662,11 @@ function updateLivePrice(item, np) {
   }
   const sCell = document.getElementById('sess_' + item.hl_coin);
   if (sCell) sCell.innerHTML = renderSessBadge(item.sess_event);
+  const hCell = document.getElementById('htf_' + item.hl_coin);
+  if (hCell) hCell.innerHTML = renderHtfBadge(item);
   if (item.hl_coin === selectedCoin) document.getElementById('pPx').textContent = fmtPx(np);
 }
 
-// Fast 5-second live ticker poll for HIP-3 xyz (NQ, ES, GC, SI, CL) + WS for BTC/ETH
 async function pollLivePrices() {
   if (!DATA.length) return;
   try {
@@ -556,13 +708,13 @@ function renderAlertBar() {
     hot.map(r => {
       const ev = r.sess_event;
       const lbl = ev.type === 'BREACH' ? (ev.sess + ' ' + (ev.isHigh ? '고점 돌파' : '저점 돌파')) : (ev.sess + ' ' + (ev.isHigh ? 'BSL 복귀' : 'SSL 복귀'));
-      return '<span class="alert-chip ' + (ev.type === 'RECLAIM' ? 'reclaim' : '') + '" onclick="selectCoin(\'' + r.hl_coin + '\')"><b>' + r.cme_sym + '</b> ' + lbl + '</span>';
+      return '<span class="alert-chip ' + (ev.type === 'RECLAIM' ? 'reclaim' : '') + '" onclick="selectCoin(\'' + r.hl_coin + '\')"><b>' + r.cme_sym + '</b> ' + lbl + (ev.confluent ? ' 💎' : '') + '</span>';
     }).join('');
 }
 
 function sortBy(k) {
   if (sortKey === k) sortAsc = !sortAsc;
-  else { sortKey = k; sortAsc = (k === 'cme_sym' || k === 'sess_priority'); }
+  else { sortKey = k; sortAsc = (k === 'cme_sym' || k === 'sess_priority' || k === 'htf_dist_pct'); }
   renderTable();
 }
 
@@ -574,7 +726,7 @@ function renderTable() {
   let rows = DATA.slice();
   if (scope === 'topstep') rows = rows.filter(r => r.topstep);
   if (cat !== 'all') rows = rows.filter(r => r.cat === cat);
-  if (breachOnly) rows = rows.filter(r => r.sess_event && (r.sess_event.type === 'BREACH' || r.sess_event.type === 'RECLAIM' || r.sess_event.dist <= 0.5));
+  if (breachOnly) rows = rows.filter(r => (r.sess_event && (r.sess_event.type === 'BREACH' || r.sess_event.type === 'RECLAIM' || r.sess_event.dist <= 0.5)) || r.htf_dist_pct <= 0.4);
 
   rows.sort((a, b) => {
     const va = a[sortKey], vb = b[sortKey];
@@ -584,7 +736,7 @@ function renderTable() {
 
   const tb = document.getElementById('tbody');
   if (!rows.length) {
-    tb.innerHTML = '<tr><td colspan="8" class="empty">조건에 맞는 Topstep 종목이 없습니다.</td></tr>';
+    tb.innerHTML = '<tr><td colspan="7" class="empty">조건에 맞는 Topstep 종목이 없습니다.</td></tr>';
   } else {
     tb.innerHTML = rows.map(r => {
       const chgCls = r.chg_24h_pct >= 0 ? 'pos' : 'neg';
@@ -594,14 +746,13 @@ function renderTable() {
       const pts100 = 100 / r.microPt;
       const p100Str = pts100 >= 100 ? Math.round(pts100).toLocaleString() : (pts100 >= 1 ? (Number.isInteger(pts100) ? String(pts100) : pts100.toFixed(2)) : (pts100 >= 0.01 ? pts100.toFixed(2) : pts100.toFixed(4)));
       return '<tr class="' + cls + '" onclick="selectCoin(\'' + r.hl_coin + '\')">' +
-        '<td><div class="coin-cell"><div class="coin-main">' + r.cme_sym + ' <span class="tag cat">' + r.cat + '</span></div><div class="coin-sub">' + r.name + ' · via ' + r.hl_coin + '</div></div></td>' +
+        '<td><div class="coin-cell"><div class="coin-main">' + r.cme_sym + ' <span class="tag cat">' + r.cat + '</span></div><div class="coin-sub">' + r.name + '</div></div></td>' +
         '<td id="sess_' + r.hl_coin + '" style="text-align:left">' + renderSessBadge(r.sess_event) + '</td>' +
+        '<td id="htf_' + r.hl_coin + '" style="text-align:left">' + renderHtfBadge(r) + '</td>' +
         '<td id="px_' + r.hl_coin + '"><b>' + fmtPx(r.mark_px) + '</b></td>' +
         '<td class="' + chgCls + '">' + (r.chg_24h_pct >= 0 ? '+' : '') + r.chg_24h_pct.toFixed(2) + '%</td>' +
-        '<td>' + r.range_24h_pct.toFixed(2) + '%</td>' +
         '<td><span style="color:var(--muted)">' + r.tickSize + 'pt(' + tvStr + ')</span> · <b style="color:var(--blue)">' + p100Str + 'pt</b></td>' +
         '<td>$' + r.vol_24h_m.toFixed(1) + 'M</td>' +
-        '<td>' + r.rvol.toFixed(2) + 'x</td>' +
         '</tr>';
     }).join('');
   }
@@ -637,59 +788,44 @@ async function fetchTopstepMarkets() {
         const px = parseFloat(c.markPx || 0);
         const prev = parseFloat(c.prevDayPx || px || 1);
         const vlm = parseFloat(c.dayNtlVlm || 0);
-        if (px <= 0) return;
-        // For non-topstep stocks, only keep reasonably active ones (>= $5M)
-        if (!spec.topstep && vlm < 5e6) return;
+        if (px <= 0 || (!spec.topstep && vlm < 5e6)) return;
         const old = prevMap.get(full);
         items.push({
           hl_coin: full, cme_sym: spec.cme, name: spec.name, cat: spec.cat, tv: spec.tv,
           microSym: spec.microSym, miniSym: spec.miniSym, microPt: spec.microPt, miniPt: spec.miniPt,
-          tickSize: spec.tickSize, tickVal: spec.tickVal,
-          topstep: spec.topstep, mark_px: px, prev_px: prev,
-          chg_24h_pct: (px - prev) / prev * 100,
-          vol_24h_m: vlm / 1e6,
-          range_24h_pct: old ? old.range_24h_pct : Math.abs((px - prev) / prev * 100) * 1.4,
-          rvol: old ? old.rvol : 1.0,
-          sess_levels: old ? old.sess_levels : [],
-          sess_event: old ? old.sess_event : null,
-          sess_priority: old ? old.sess_priority : 99
+          tickSize: spec.tickSize, tickVal: spec.tickVal, topstep: spec.topstep,
+          mark_px: px, prev_px: prev, chg_24h_pct: (px - prev) / prev * 100, vol_24h_m: vlm / 1e6,
+          sess_levels: old ? old.sess_levels : [], sess_event: old ? old.sess_event : null,
+          sess_priority: old ? old.sess_priority : 99,
+          htf_levels: old ? old.htf_levels : [], htf_nearest: old ? old.htf_nearest : null, htf_dist_pct: old ? old.htf_dist_pct : 99
         });
       });
     };
-    ingest(xyz, true);
-    ingest(nat, false);
+    ingest(xyz, true); ingest(nat, false);
 
-    // Put Topstep CME instruments first, then sort by volume
     items.sort((a, b) => (b.topstep - a.topstep) || (b.vol_24h_m - a.vol_24h_m));
     DATA = items;
     renderTable();
     if (!selectedCoin && items.length) selectCoin(items[0].hl_coin);
 
-    // Scan 5-day 15m candles in safe batches of 4
-    const now = Date.now(), start5d = now - 5 * 86400 * 1000;
+    const now = Date.now(), start7d = now - 7 * 86400 * 1000;
     for (let b = 0; b < items.length; b += 4) {
-      badge.textContent = '세션 분석 ' + Math.min(b + 4, items.length) + '/' + items.length;
+      badge.textContent = '유동성 분석 ' + Math.min(b + 4, items.length) + '/' + items.length;
       const chunk = items.slice(b, b + 4);
       await Promise.all(chunk.map(async item => {
         try {
-          const cs = await postHL({type: 'candleSnapshot', req: {coin: item.hl_coin, interval: '15m', startTime: start5d, endTime: now}});
-          if (cs && cs.length >= 48) {
-            const last24 = cs.slice(-Math.min(96, cs.length));
-            const hi = Math.max(...last24.map(x => parseFloat(x.h)));
-            const lo = Math.min(...last24.map(x => parseFloat(x.l)));
-            item.range_24h_pct = (hi - lo) / item.mark_px * 100;
-            const v24 = last24.reduce((s, x) => s + parseFloat(x.v) * parseFloat(x.c), 0);
-            const v5d = cs.reduce((s, x) => s + parseFloat(x.v) * parseFloat(x.c), 0) / Math.max(1, cs.length / 96);
-            item.rvol = v5d > 0 ? v24 / v5d : 1.0;
-
-            const { levels, bestEvent } = computeSessionLiquidity(cs, profile, 5);
+          const cs = await postHL({type: 'candleSnapshot', req: {coin: item.hl_coin, interval: '15m', startTime: start7d, endTime: now}});
+          if (cs && cs.length >= 96) {
+            item.htf_levels = computeHtfLiquidity(cs);
+            updateNearestHtf(item);
+            const { levels, bestEvent } = computeSessionLiquidity(cs, profile, item.htf_levels, item, 5);
             item.sess_levels = levels;
             item.sess_event = bestEvent;
             item.sess_priority = bestEvent ? bestEvent.priority : 99;
           }
         } catch(e) {}
       }));
-      renderTable();
+      renderTable(); renderLog();
       if (b + 4 < items.length) await sleep(260);
     }
 
@@ -736,6 +872,7 @@ async function loadCoinChart() {
   if (!selectedCoin) return;
   const item = DATA.find(x => x.hl_coin === selectedCoin);
   chartSessLvls = item && item.sess_levels ? item.sess_levels : [];
+  chartHtfLvls = item && item.htf_levels ? item.htf_levels : [];
   const now = Date.now(), hrs = chartTF === '15m' ? 30 : (chartTF === '1h' ? 120 : 400);
   try {
     const cs = await postHL({type: 'candleSnapshot', req: {coin: selectedCoin, interval: chartTF, startTime: now - hrs * 3600 * 1000, endTime: now}});
@@ -807,12 +944,26 @@ function drawChart() {
     ctx.setLineDash([]);
   });
 
+  // #2: Draw AMON HTF Liquidity (4H pivots = red/teal solid, PDH/PDL = purple dashed)
+  chartHtfLvls.forEach(lv => {
+    if (lv.price < minP || lv.price > maxP) return;
+    const y = yMap(lv.price);
+    const col = lv.kind === 'PD' ? '#a78bfa' : (lv.isHigh ? '#ef4444' : '#14b8a6');
+    ctx.strokeStyle = col; ctx.lineWidth = 1.3;
+    ctx.setLineDash(lv.kind === 'PD' ? [5, 3] : []);
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = col; ctx.font = 'bold 9px sans-serif';
+    ctx.fillText(lv.label, W - pad.r - 36, y - 2);
+  });
+
+  // Session Liquidity Lines
   const sessColors = { Asia: '#14b8a6', London: '#f97316', NY: '#9ca3af' };
   chartSessLvls.forEach(lv => {
     if (lv.price < minP || lv.price > maxP) return;
     const y = yMap(lv.price), col = sessColors[lv.sess] || '#9ca3af';
-    ctx.strokeStyle = col; ctx.lineWidth = lv.breachedIdx !== -1 ? 1.8 : 1.0;
-    ctx.setLineDash(lv.breachedIdx !== -1 ? [] : [4, 3]);
+    ctx.strokeStyle = col; ctx.lineWidth = lv.breachedIdx !== -1 ? 1.8 : 0.9;
+    ctx.setLineDash(lv.breachedIdx !== -1 ? [] : [3, 3]);
     ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
     ctx.setLineDash([]);
     ctx.fillStyle = col; ctx.font = '9px sans-serif';
@@ -847,6 +998,9 @@ function applyPreset(kind, silent = false) {
 
   if (kind === 'session' && item.sess_event) {
     en = item.sess_event.price;
+    sl = calcDir === 1 ? (en - 1.2 * atr) : (en + 1.2 * atr);
+  } else if (kind === 'htf' && item.htf_nearest) {
+    en = item.htf_nearest.price;
     sl = calcDir === 1 ? (en - 1.2 * atr) : (en + 1.2 * atr);
   } else if (kind === 'fvg') {
     const match = [...chartFvgs].reverse().find(z => z.dir === calcDir);
@@ -889,8 +1043,8 @@ function updateCalc() {
 
 window.addEventListener('resize', drawChart);
 fetchTopstepMarkets();
-setInterval(pollLivePrices, 5000);         // Live 5s price updates (incl. HIP-3 NQ/ES/GC!)
-setInterval(fetchTopstepMarkets, 120000);  // Full 15m session rescan every 2m
+setInterval(pollLivePrices, 5000);
+setInterval(fetchTopstepMarkets, 120000);
 </script>
 </body>
 </html>
