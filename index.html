@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Hyperliquid 영구선물 실시간 스캐너</title>
+<style>
+:root {
+  --bg: #0b1118; --card: #121a24; --card2: #182230;
+  --border: rgba(255,255,255,0.10); --text: #e5edf5; --muted: #8b9bb4;
+  --green: #10b981; --red: #ef4444; --blue: #38bdf8; --amber: #f59e0b; --purple: #a78bfa;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+body { background: var(--bg); color: var(--text); padding: 14px 18px; font-size: 13px; }
+.top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand h1 { font-size: 17px; font-weight: 700; letter-spacing: -0.3px; }
+.pill { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 99px; background: rgba(16,185,129,0.16); color: var(--green); border: 1px solid rgba(16,185,129,0.35); }
+.pill.loading { background: rgba(56,189,248,0.16); color: var(--blue); border-color: rgba(56,189,248,0.35); }
+.pill.err { background: rgba(239,68,68,0.16); color: var(--red); border-color: rgba(239,68,68,0.35); }
+.actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+button, select, input { background: var(--card2); color: var(--text); border: 1px solid var(--border); border-radius: 7px; padding: 6px 10px; font-size: 12px; }
+button { cursor: pointer; font-weight: 600; transition: all 0.15s; }
+button:hover { border-color: var(--blue); }
+button.primary { background: var(--green); color: #052e16; border-color: var(--green); }
+button.primary:hover { filter: brightness(1.08); }
+.filters { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; margin-bottom: 10px; }
+.fg { display: flex; align-items: center; gap: 5px; color: var(--muted); font-size: 12px; }
+.fg input[type=number] { width: 62px; text-align: right; padding: 4px 6px; }
+.fg input[type=checkbox] { width: auto; cursor: pointer; }
+.tbl-wrap { background: var(--card); border: 1px solid var(--border); border-radius: 10px; overflow: auto; max-height: calc(100vh - 155px); }
+table { width: 100%; border-collapse: collapse; white-space: nowrap; }
+th { position: sticky; top: 0; background: var(--card2); color: var(--muted); font-size: 11px; font-weight: 600; text-align: right; padding: 9px 10px; border-bottom: 1px solid var(--border); cursor: pointer; user-select: none; z-index: 2; }
+th:first-child, td:first-child { text-align: left; }
+th:last-child, td:last-child { text-align: left; }
+td { padding: 8px 10px; text-align: right; border-bottom: 1px solid rgba(255,255,255,0.045); font-variant-numeric: tabular-nums; }
+tr.row { cursor: pointer; transition: background 0.12s; }
+tr.row:hover { background: rgba(56,189,248,0.14); }
+tr.row.active-row { background: rgba(16,185,129,0.14); }
+tr.row.dim { opacity: 0.45; }
+.coin-cell { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 13px; }
+.tag { font-size: 10px; font-weight: 700; padding: 2px 5px; border-radius: 4px; }
+.tag.xyz { background: rgba(16,185,129,0.18); color: var(--green); }
+.tag.long { background: rgba(16,185,129,0.22); color: var(--green); }
+.tag.short { background: rgba(239,68,68,0.22); color: var(--red); }
+.tag.fvg { background: rgba(167,139,250,0.22); color: var(--purple); }
+.pos { color: var(--green); }
+.neg { color: var(--red); }
+.warn { color: var(--amber); font-weight: 700; }
+.bar-bg { display: inline-block; width: 48px; height: 6px; background: rgba(255,255,255,0.10); border-radius: 3px; vertical-align: middle; margin-left: 6px; overflow: hidden; }
+.bar-fg { height: 100%; background: var(--blue); }
+.foot { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 11px; margin-top: 8px; flex-wrap: wrap; gap: 8px; }
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="brand">
+    <h1>Hyperliquid 영구선물 실시간 스캐너</h1>
+    <span id="modeBadge" class="pill loading">연결 중...</span>
+    <span id="updTime" style="color:var(--muted);font-size:11px"></span>
+  </div>
+  <div class="actions">
+    <select id="winMode" title="종목 클릭 시 하이퍼리퀴드 이동 방식">
+      <option value="same" selected>클릭: 같은 HL 창 전환 (추천)</option>
+      <option value="new">클릭: 새 탭 열기</option>
+    </select>
+    <button class="primary" onclick="fetchLiveHL()">실시간 갱신</button>
+    <button id="autoBtn" onclick="toggleAuto()">자동갱신 30s ON</button>
+  </div>
+</div>
+
+<div class="filters">
+  <div class="fg">시장:
+    <select id="fDex" onchange="render()">
+      <option value="all">전체 (크립토 + HIP-3 xyz)</option>
+      <option value="crypto">크립토만</option>
+      <option value="xyz">HIP-3 (xyz)만</option>
+    </select>
+  </div>
+  <div class="fg">거래량&ge;$<input id="fVol" type="number" value="5" step="5" onchange="render()"/>M</div>
+  <div class="fg">OI&ge;$<input id="fOi" type="number" value="10" step="5" onchange="render()"/>M</div>
+  <div class="fg">V/OI&ge;<input id="fVoi" type="number" value="0.25" step="0.05" onchange="render()"/></div>
+  <div class="fg">|8h펀딩|&le;<input id="fFund" type="number" value="0.05" step="0.01" onchange="render()"/>%</div>
+  <div class="fg">24h변동폭&ge;<input id="fRng" type="number" value="3.0" step="0.5" onchange="render()"/>%</div>
+  <label class="fg" style="cursor:pointer"><input id="fPassOnly" type="checkbox" onchange="render()"/> 통과 종목만</label>
+</div>
+
+<div class="tbl-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th onclick="sortBy('coin')">종목 (행 클릭 → HL 전환)</th>
+        <th onclick="sortBy('score')">점수</th>
+        <th onclick="sortBy('mark_px')">현재가</th>
+        <th onclick="sortBy('chg_24h_pct')">24h등락</th>
+        <th onclick="sortBy('range_24h_pct')">24h변동폭</th>
+        <th onclick="sortBy('vol_24h_m')">거래량($M)</th>
+        <th onclick="sortBy('oi_m')">OI($M)</th>
+        <th onclick="sortBy('vol_oi')">V/OI</th>
+        <th onclick="sortBy('rvol')">RVOL</th>
+        <th onclick="sortBy('fund_8h_pct')">8h펀딩</th>
+        <th>FD3 / 1H FVG 시그널</th>
+        <th>필터 상태</th>
+      </tr>
+    </thead>
+    <tbody id="tbody"></tbody>
+  </table>
+</div>
+
+<div class="foot">
+  <span>💡 <b>화면 분할 팁</b>: 왼쪽 창에 스캐너, 오른쪽 창에 하이퍼리퀴드를 두고 종목 행을 클릭하면 오른쪽 창이 즉시 해당 종목으로 바뀝니다.</span>
+  <span id="cntInfo"></span>
+</div>
+
+<script>
+let DATA = [];
+let sortKey = 'score', sortAsc = false, activeCoin = '';
+let autoTimer = null;
+
+function openHL(coin) {
+  activeCoin = coin;
+  const url = 'https://app.hyperliquid.xyz/trade/' + encodeURIComponent(coin).replace('%3A', ':');
+  const mode = document.getElementById('winMode').value;
+  if (mode === 'same') {
+    const w = window.open(url, 'hl_trade_window');
+    if (w) w.focus();
+  } else {
+    window.open(url, '_blank');
+  }
+  render();
+}
+
+function fmtPx(p) {
+  if (!p) return '-';
+  if (p >= 1000) return p.toLocaleString(undefined, {maximumFractionDigits: 1});
+  if (p >= 1) return p.toLocaleString(undefined, {maximumFractionDigits: 3});
+  return p.toPrecision(4);
+}
+
+function evaluate(rows) {
+  const minVol = parseFloat(document.getElementById('fVol').value) || 0;
+  const minOi = parseFloat(document.getElementById('fOi').value) || 0;
+  const minVoi = parseFloat(document.getElementById('fVoi').value) || 0;
+  const maxFund = parseFloat(document.getElementById('fFund').value) || 99;
+  const minRng = parseFloat(document.getElementById('fRng').value) || 0;
+  return rows.map(r => {
+    const rej = [];
+    if (r.vol_24h_m < minVol) rej.push('Vol<' + minVol + 'M');
+    if (r.oi_m < minOi) rej.push('OI<' + minOi + 'M');
+    if (r.vol_oi < minVoi) rej.push('V/OI<' + minVoi);
+    if (Math.abs(r.fund_8h_pct) > maxFund) rej.push('펀딩과열');
+    if (r.range_24h_pct < minRng) rej.push('변동폭<' + minRng + '%');
+    if (r.range_24h_pct > 25) rej.push('과열>25%');
+    return { ...r, _pass: rej.length === 0, _status: rej.length ? rej.join(', ') : 'PASS' };
+  });
+}
+
+function sortBy(k) {
+  if (sortKey === k) sortAsc = !sortAsc;
+  else { sortKey = k; sortAsc = (k === 'coin'); }
+  render();
+}
+
+function render() {
+  const dex = document.getElementById('fDex').value;
+  const passOnly = document.getElementById('fPassOnly').checked;
+  let rows = evaluate(DATA);
+  if (dex === 'crypto') rows = rows.filter(r => !r.is_hip3);
+  if (dex === 'xyz') rows = rows.filter(r => r.is_hip3);
+  const passCnt = rows.filter(r => r._pass).length;
+  if (passOnly) rows = rows.filter(r => r._pass);
+
+  rows.sort((a, b) => {
+    if (!passOnly && a._pass !== b._pass) return a._pass ? -1 : 1;
+    const va = a[sortKey], vb = b[sortKey];
+    if (typeof va === 'string') return sortAsc ? va.localeCompare(vb) : vb.localeCompare(va);
+    return sortAsc ? (va - vb) : (vb - va);
+  });
+
+  const maxFund = parseFloat(document.getElementById('fFund').value) || 0.05;
+  document.getElementById('tbody').innerHTML = rows.map(r => {
+    const chgCls = r.chg_24h_pct >= 0 ? 'pos' : 'neg';
+    const fundWarn = Math.abs(r.fund_8h_pct) > maxFund;
+    let sigHtml = '';
+    if (r.fd3_signal) {
+      sigHtml += '<span class="tag ' + (r.fd3_signal.includes('LONG') ? 'long' : 'short') + '">' + r.fd3_signal + '</span> ';
+    }
+    if (r.fvg_signal) {
+      sigHtml += '<span class="tag fvg">' + r.fvg_signal + '</span>';
+    }
+    const dispCoin = r.coin.replace('xyz:', '');
+    const cls = 'row' + (r._pass ? '' : ' dim') + (r.coin === activeCoin ? ' active-row' : '');
+    return '<tr class="' + cls + '" onclick="openHL(\'' + r.coin + '\')">' +
+      '<td><div class="coin-cell">' + dispCoin + (r.is_hip3 ? '<span class="tag xyz">xyz</span>' : '') + '</div></td>' +
+      '<td><b>' + r.score.toFixed(1) + '</b><span class="bar-bg"><span class="bar-fg" style="width:' + Math.min(100, r.score) + '%"></span></span></td>' +
+      '<td>' + fmtPx(r.mark_px) + '</td>' +
+      '<td class="' + chgCls + '">' + (r.chg_24h_pct >= 0 ? '+' : '') + r.chg_24h_pct.toFixed(2) + '%</td>' +
+      '<td><b>' + r.range_24h_pct.toFixed(1) + '%</b></td>' +
+      '<td>$' + r.vol_24h_m.toFixed(1) + 'M</td>' +
+      '<td>$' + r.oi_m.toFixed(1) + 'M</td>' +
+      '<td>' + r.vol_oi.toFixed(2) + '</td>' +
+      '<td>' + r.rvol.toFixed(2) + 'x</td>' +
+      '<td class="' + (fundWarn ? 'warn' : '') + '">' + (r.fund_8h_pct >= 0 ? '+' : '') + r.fund_8h_pct.toFixed(4) + '%</td>' +
+      '<td style="text-align:left">' + (sigHtml || '-') + '</td>' +
+      '<td style="color:' + (r._pass ? 'var(--green)' : 'var(--muted)') + '">' + r._status + '</td>' +
+      '</tr>';
+  }).join('');
+  document.getElementById('cntInfo').textContent = '통과 ' + passCnt + ' / 표시 ' + rows.length + '종목';
+}
+
+async function postHL(body) {
+  const res = await fetch('https://api.hyperliquid.xyz/info', {
+    method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)
+  });
+  return res.json();
+}
+
+function detect1hFvg(cs, px) {
+  if (!cs || cs.length < 30) return '';
+  const n = cs.length;
+  // Simple EMA50 direction
+  let ema = parseFloat(cs[0].c);
+  const k = 2 / 51;
+  for (let i = 1; i < n; i++) ema = parseFloat(cs[i].c) * k + ema * (1 - k);
+  const dir = px > ema ? 1 : -1;
+  // Average bar range as ATR proxy
+  let atrSum = 0;
+  for (let i = Math.max(0, n - 14); i < n; i++) atrSum += parseFloat(cs[i].h) - parseFloat(cs[i].l);
+  const atr = atrSum / 14;
+  if (atr <= 0) return '';
+  for (let i = n - 2; i >= Math.max(2, n - 24); i--) {
+    const h2 = parseFloat(cs[i - 2].h), l2 = parseFloat(cs[i - 2].l);
+    const o1 = parseFloat(cs[i - 1].o), c1 = parseFloat(cs[i - 1].c);
+    const hi = parseFloat(cs[i].h), lo = parseFloat(cs[i].l);
+    if (dir === 1 && lo > h2 && (c1 - o1) >= 0.7 * atr) {
+      const ce = 0.5 * (h2 + lo);
+      if (px > ce && (px - ce) / px <= 0.06) return '1H FVG L @' + fmtPx(ce);
+    }
+    if (dir === -1 && hi < l2 && (o1 - c1) >= 0.7 * atr) {
+      const ce = 0.5 * (hi + l2);
+      if (px < ce && (ce - px) / px <= 0.06) return '1H FVG S @' + fmtPx(ce);
+    }
+  }
+  return '';
+}
+
+async function fetchLiveHL() {
+  const badge = document.getElementById('modeBadge');
+  badge.textContent = 'API 스캔 중...';
+  badge.className = 'pill loading';
+  try {
+    const [nat, xyz] = await Promise.all([
+      postHL({type: 'metaAndAssetCtxs'}),
+      postHL({type: 'metaAndAssetCtxs', dex: 'xyz'}).catch(() => null)
+    ]);
+    const raw = [];
+    const pushDex = (resp, isHip3) => {
+      if (!resp || !resp[0]) return;
+      resp[0].universe.forEach((m, idx) => {
+        if (m.isDelisted) return;
+        const c = resp[1][idx];
+        const px = parseFloat(c.markPx || 0);
+        const prev = parseFloat(c.prevDayPx || px || 1);
+        const vlm = parseFloat(c.dayNtlVlm || 0);
+        const oi = parseFloat(c.openInterest || 0) * px;
+        if (vlm < 3e6) return;
+        raw.push({
+          coin: m.name, is_hip3: isHip3, mark_px: px,
+          chg_24h_pct: (px - prev) / prev * 100,
+          vol_24h_m: vlm / 1e6, oi_m: oi / 1e6,
+          vol_oi: oi > 0 ? vlm / oi : 0,
+          fund_8h_pct: parseFloat(c.funding || 0) * 8 * 100,
+          range_24h_pct: Math.abs((px - prev) / prev * 100) * 1.4,
+          rvol: 1.0, mom_14d: 0, fd3_signal: '', fvg_signal: '', score: 50
+        });
+      });
+    };
+    pushDex(nat, false);
+    pushDex(xyz, true);
+
+    raw.sort((a, b) => b.vol_24h_m - a.vol_24h_m);
+    const top30 = raw.slice(0, 30);
+    const now = Date.now(), start15d = now - 15 * 86400 * 1000;
+    await Promise.all(top30.map(async item => {
+      try {
+        const cs = await postHL({type: 'candleSnapshot', req: {coin: item.coin, interval: '1h', startTime: start15d, endTime: now}});
+        if (cs && cs.length >= 24) {
+          const last24 = cs.slice(-24);
+          const hi = Math.max(...last24.map(x => parseFloat(x.h)));
+          const lo = Math.min(...last24.map(x => parseFloat(x.l)));
+          item.range_24h_pct = (hi - lo) / item.mark_px * 100;
+          const v24 = last24.reduce((s, x) => s + parseFloat(x.v) * parseFloat(x.c), 0);
+          const last7d = cs.slice(-168);
+          const v7d = last7d.reduce((s, x) => s + parseFloat(x.v) * parseFloat(x.c), 0) / (last7d.length / 24);
+          item.rvol = v7d > 0 ? v24 / v7d : 1.0;
+          // 14d risk-adjusted momentum (FD3)
+          if (cs.length >= 300) {
+            const p0 = parseFloat(cs[cs.length - 300].c);
+            const p1 = parseFloat(cs[cs.length - 1].c);
+            const rets = [];
+            for (let i = cs.length - 299; i < cs.length; i += 12) {
+              const a = parseFloat(cs[i - 12].c), b = parseFloat(cs[i].c);
+              if (a > 0) rets.push((b - a) / a);
+            }
+            const mean = rets.reduce((s, x) => s + x, 0) / rets.length;
+            const std = Math.sqrt(rets.reduce((s, x) => s + (x - mean) ** 2, 0) / Math.max(1, rets.length));
+            item.mom_14d = std > 0 ? ((p1 / p0 - 1) / (std * Math.sqrt(rets.length))) : 0;
+          }
+          item.fvg_signal = detect1hFvg(cs, item.mark_px);
+        }
+      } catch (e) {}
+    }));
+
+    // FD3 Top-3 Long / Bot-3 Short among crypto coins
+    const cryptos = top30.filter(x => !x.is_hip3 && x.mom_14d !== 0).sort((a, b) => b.mom_14d - a.mom_14d);
+    cryptos.slice(0, 3).forEach(x => x.fd3_signal = 'FD3 LONG');
+    cryptos.slice(-3).forEach(x => { if (x.fund_8h_pct >= -0.05) x.fd3_signal = 'FD3 SHORT'; });
+
+    const pctRank = (arr, fn) => {
+      const vals = arr.map(fn);
+      return vals.map(v => vals.filter(x => x <= v).length / vals.length);
+    };
+    const rRng = pctRank(top30, x => x.range_24h_pct);
+    const rRvol = pctRank(top30, x => x.rvol);
+    const rVoi = pctRank(top30, x => x.vol_oi);
+    const rVol = pctRank(top30, x => x.vol_24h_m);
+    top30.forEach((x, i) => {
+      x.score = (0.40 * rRng[i] + 0.30 * rRvol[i] + 0.20 * rVoi[i] + 0.10 * rVol[i]) * 100;
+    });
+
+    DATA = top30;
+    badge.textContent = 'LIVE API 연결됨';
+    badge.className = 'pill';
+    document.getElementById('updTime').textContent = '갱신: ' + new Date().toLocaleTimeString();
+    render();
+  } catch (err) {
+    badge.textContent = 'API 연결 오류 (새로고침 시도)';
+    badge.className = 'pill err';
+  }
+}
+
+function toggleAuto() {
+  const btn = document.getElementById('autoBtn');
+  if (autoTimer) {
+    clearInterval(autoTimer); autoTimer = null; btn.textContent = '자동갱신 OFF';
+  } else {
+    autoTimer = setInterval(fetchLiveHL, 30000); btn.textContent = '자동갱신 30s ON';
+  }
+}
+
+fetchLiveHL();
+autoTimer = setInterval(fetchLiveHL, 30000);
+</script>
+</body>
+</html>
