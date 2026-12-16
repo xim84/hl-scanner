@@ -172,11 +172,12 @@ canvas { width: 100%; height: 100%; display: block; }
           <th onclick="sortBy('mark_px')">실시간가</th>
           <th onclick="sortBy('chg_24h_pct')">24h등락</th>
           <th onclick="sortBy('range_24h_pct')">일중변동폭</th>
+          <th onclick="sortBy('microPt')">마이크로 1틱 · 10pt</th>
           <th onclick="sortBy('vol_24h_m')">거래대금($M)</th>
           <th onclick="sortBy('rvol')">RVOL</th>
         </tr>
       </thead>
-      <tbody id="tbody"><tr><td colspan="7" class="empty">Topstep CME 실시간 피드 불러오는 중...</td></tr></tbody>
+      <tbody id="tbody"><tr><td colspan="8" class="empty">Topstep CME 실시간 피드 불러오는 중...</td></tr></tbody>
     </table>
   </div>
 
@@ -253,20 +254,20 @@ canvas { width: 100%; height: 100%; display: block; }
 <script>
 // Map Hyperliquid xyz / native symbols -> Topstep CME Instruments & Point Multipliers
 const TOPSTEP_MAP = [
-  { match: /^xyz:(XYZ100|NDX|NAS100|NQ)$/i, cme: 'NQ / MNQ', name: '나스닥 100', cat: '지수', tv: 'CME_MINI:NQ1!', microSym: 'MNQ', miniSym: 'NQ', microPt: 2, miniPt: 20, topstep: true },
-  { match: /^xyz:(S&P500|SP500|SPX|US500|ES)$/i, cme: 'ES / MES', name: 'S&P 500', cat: '지수', tv: 'CME_MINI:ES1!', microSym: 'MES', miniSym: 'ES', microPt: 5, miniPt: 50, topstep: true },
-  { match: /^xyz:(YM|DOW|US30|DJ30)$/i, cme: 'YM / MYM', name: '다우 30', cat: '지수', tv: 'CBOT_MINI:YM1!', microSym: 'MYM', miniSym: 'YM', microPt: 0.5, miniPt: 5, topstep: true },
-  { match: /^xyz:(RTY|RUSSELL|US2000|IWM)$/i, cme: 'RTY / M2K', name: '러셀 2000', cat: '지수', tv: 'CME_MINI:RTY1!', microSym: 'M2K', miniSym: 'RTY', microPt: 5, miniPt: 50, topstep: true },
-  { match: /^xyz:(GOLD|XAU|GC)$/i, cme: 'GC / MGC', name: '골드 (COMEX)', cat: '금속', tv: 'COMEX:GC1!', microSym: 'MGC', miniSym: 'GC', microPt: 10, miniPt: 100, topstep: true },
-  { match: /^xyz:(SILVER|XAG|SI)$/i, cme: 'SI / SIL', name: '실버 (COMEX)', cat: '금속', tv: 'COMEX:SI1!', microSym: 'SIL', miniSym: 'SI', microPt: 1000, miniPt: 5000, topstep: true },
-  { match: /^xyz:(COPPER|HG)$/i, cme: 'HG / MHG', name: '구리 (COMEX)', cat: '금속', tv: 'COMEX:HG1!', microSym: 'MHG', miniSym: 'HG', microPt: 2500, miniPt: 25000, topstep: true },
-  { match: /^xyz:(CL|OIL|WTI|USOIL|CRUDE)$/i, cme: 'CL / MCL', name: 'WTI 원유', cat: '에너지', tv: 'NYMEX:CL1!', microSym: 'MCL', miniSym: 'CL', microPt: 100, miniPt: 1000, topstep: true },
-  { match: /^xyz:(NG|NATGAS)$/i, cme: 'NG / MNG', name: '천연가스', cat: '에너지', tv: 'NYMEX:NG1!', microSym: 'MNG', miniSym: 'NG', microPt: 1000, miniPt: 10000, topstep: true },
-  { match: /^xyz:(EUR|EURUSD|6E)$/i, cme: '6E / M6E', name: '유로 선물', cat: '외환', tv: 'CME:6E1!', microSym: 'M6E', miniSym: '6E', microPt: 12500, miniPt: 125000, topstep: true },
-  { match: /^xyz:(JPY|USDJPY|6J)$/i, cme: '6J / M6J', name: '엔화 선물', cat: '외환', tv: 'CME:6J1!', microSym: 'M6J', miniSym: '6J', microPt: 1250, miniPt: 12500, topstep: true },
-  { match: /^xyz:(GBP|GBPUSD|6B)$/i, cme: '6B / M6B', name: '파운드 선물', cat: '외환', tv: 'CME:6B1!', microSym: 'M6B', miniSym: '6B', microPt: 6250, miniPt: 62500, topstep: true },
-  { match: /^BTC$/i, cme: 'MBT / BTC', name: 'CME 비트코인', cat: '크립토', tv: 'CME:BTC1!', microSym: 'MBT', miniSym: 'BTC', microPt: 0.1, miniPt: 5, topstep: true },
-  { match: /^ETH$/i, cme: 'MET / ETH', name: 'CME 이더리움', cat: '크립토', tv: 'CME:ETH1!', microSym: 'MET', miniSym: 'ETH', microPt: 0.1, miniPt: 50, topstep: true },
+  { match: /^xyz:(XYZ100|NDX|NAS100|NQ)$/i, cme: 'NQ / MNQ', name: '나스닥 100', cat: '지수', tv: 'CME_MINI:NQ1!', microSym: 'MNQ', miniSym: 'NQ', microPt: 2, miniPt: 20, tickSize: 0.25, tickVal: 0.50, topstep: true },
+  { match: /^xyz:(S&P500|SP500|SPX|US500|ES)$/i, cme: 'ES / MES', name: 'S&P 500', cat: '지수', tv: 'CME_MINI:ES1!', microSym: 'MES', miniSym: 'ES', microPt: 5, miniPt: 50, tickSize: 0.25, tickVal: 1.25, topstep: true },
+  { match: /^xyz:(YM|DOW|US30|DJ30)$/i, cme: 'YM / MYM', name: '다우 30', cat: '지수', tv: 'CBOT_MINI:YM1!', microSym: 'MYM', miniSym: 'YM', microPt: 0.5, miniPt: 5, tickSize: 1.0, tickVal: 0.50, topstep: true },
+  { match: /^xyz:(RTY|RUSSELL|US2000|IWM)$/i, cme: 'RTY / M2K', name: '러셀 2000', cat: '지수', tv: 'CME_MINI:RTY1!', microSym: 'M2K', miniSym: 'RTY', microPt: 5, miniPt: 50, tickSize: 0.10, tickVal: 0.50, topstep: true },
+  { match: /^xyz:(GOLD|XAU|GC)$/i, cme: 'GC / MGC', name: '골드 (COMEX)', cat: '금속', tv: 'COMEX:GC1!', microSym: 'MGC', miniSym: 'GC', microPt: 10, miniPt: 100, tickSize: 0.10, tickVal: 1.00, topstep: true },
+  { match: /^xyz:(SILVER|XAG|SI)$/i, cme: 'SI / SIL', name: '실버 (COMEX)', cat: '금속', tv: 'COMEX:SI1!', microSym: 'SIL', miniSym: 'SI', microPt: 1000, miniPt: 5000, tickSize: 0.005, tickVal: 5.00, topstep: true },
+  { match: /^xyz:(COPPER|HG)$/i, cme: 'HG / MHG', name: '구리 (COMEX)', cat: '금속', tv: 'COMEX:HG1!', microSym: 'MHG', miniSym: 'HG', microPt: 2500, miniPt: 25000, tickSize: 0.0005, tickVal: 1.25, topstep: true },
+  { match: /^xyz:(CL|OIL|WTI|USOIL|CRUDE)$/i, cme: 'CL / MCL', name: 'WTI 원유', cat: '에너지', tv: 'NYMEX:CL1!', microSym: 'MCL', miniSym: 'CL', microPt: 100, miniPt: 1000, tickSize: 0.01, tickVal: 1.00, topstep: true },
+  { match: /^xyz:(NG|NATGAS)$/i, cme: 'NG / MNG', name: '천연가스', cat: '에너지', tv: 'NYMEX:NG1!', microSym: 'MNG', miniSym: 'NG', microPt: 1000, miniPt: 10000, tickSize: 0.001, tickVal: 1.00, topstep: true },
+  { match: /^xyz:(EUR|EURUSD|6E)$/i, cme: '6E / M6E', name: '유로 선물', cat: '외환', tv: 'CME:6E1!', microSym: 'M6E', miniSym: '6E', microPt: 12500, miniPt: 125000, tickSize: 0.0001, tickVal: 1.25, topstep: true },
+  { match: /^xyz:(JPY|USDJPY|6J)$/i, cme: '6J / M6J', name: '엔화 선물', cat: '외환', tv: 'CME:6J1!', microSym: 'M6J', miniSym: '6J', microPt: 1250, miniPt: 12500, tickSize: 0.000001, tickVal: 1.25, topstep: true },
+  { match: /^xyz:(GBP|GBPUSD|6B)$/i, cme: '6B / M6B', name: '파운드 선물', cat: '외환', tv: 'CME:6B1!', microSym: 'M6B', miniSym: '6B', microPt: 6250, miniPt: 62500, tickSize: 0.0001, tickVal: 0.625, topstep: true },
+  { match: /^BTC$/i, cme: 'MBT / BTC', name: 'CME 비트코인', cat: '크립토', tv: 'CME:BTC1!', microSym: 'MBT', miniSym: 'BTC', microPt: 0.1, miniPt: 5, tickSize: 5.0, tickVal: 0.50, topstep: true },
+  { match: /^ETH$/i, cme: 'MET / ETH', name: 'CME 이더리움', cat: '크립토', tv: 'CME:ETH1!', microSym: 'MET', miniSym: 'ETH', microPt: 0.1, miniPt: 50, tickSize: 0.50, tickVal: 0.05, topstep: true },
 ];
 
 function mapToTopstep(hlCoin) {
@@ -275,7 +276,7 @@ function mapToTopstep(hlCoin) {
   }
   if (hlCoin.startsWith('xyz:')) {
     const base = hlCoin.replace('xyz:', '');
-    return { cme: base, name: base + ' (HIP-3)', cat: '주식', tv: 'NASDAQ:' + base, microSym: base, miniSym: base, microPt: 1, miniPt: 1, topstep: false };
+    return { cme: base, name: base + ' (HIP-3)', cat: '주식', tv: 'NASDAQ:' + base, microSym: base, miniSym: base, microPt: 1, miniPt: 1, tickSize: 0.01, tickVal: 0.01, topstep: false };
   }
   return null;
 }
@@ -583,18 +584,22 @@ function renderTable() {
 
   const tb = document.getElementById('tbody');
   if (!rows.length) {
-    tb.innerHTML = '<tr><td colspan="7" class="empty">조건에 맞는 Topstep 종목이 없습니다.</td></tr>';
+    tb.innerHTML = '<tr><td colspan="8" class="empty">조건에 맞는 Topstep 종목이 없습니다.</td></tr>';
   } else {
     tb.innerHTML = rows.map(r => {
       const chgCls = r.chg_24h_pct >= 0 ? 'pos' : 'neg';
       const isBr = r.sess_event && r.sess_event.type === 'BREACH';
       const cls = 'row' + (isBr ? ' breach-row' : '') + (r.hl_coin === selectedCoin ? ' sel' : '');
+      const val10pt = r.microPt * 10;
+      const val10Str = val10pt >= 1000 ? ('$' + Math.round(val10pt).toLocaleString()) : ('$' + (Number.isInteger(val10pt) ? val10pt : val10pt.toFixed(1)));
+      const tvStr = r.tickVal < 1 ? ('$' + r.tickVal.toFixed(2)) : ('$' + (Number.isInteger(r.tickVal) ? r.tickVal : r.tickVal.toFixed(2)));
       return '<tr class="' + cls + '" onclick="selectCoin(\'' + r.hl_coin + '\')">' +
         '<td><div class="coin-cell"><div class="coin-main">' + r.cme_sym + ' <span class="tag cat">' + r.cat + '</span></div><div class="coin-sub">' + r.name + ' · via ' + r.hl_coin + '</div></div></td>' +
         '<td id="sess_' + r.hl_coin + '" style="text-align:left">' + renderSessBadge(r.sess_event) + '</td>' +
         '<td id="px_' + r.hl_coin + '"><b>' + fmtPx(r.mark_px) + '</b></td>' +
         '<td class="' + chgCls + '">' + (r.chg_24h_pct >= 0 ? '+' : '') + r.chg_24h_pct.toFixed(2) + '%</td>' +
         '<td>' + r.range_24h_pct.toFixed(2) + '%</td>' +
+        '<td><span style="color:var(--muted)">1틱</span> <b>' + tvStr + '</b> <span style="color:var(--muted)">· 10pt</span> <b style="color:var(--blue)">' + val10Str + '</b></td>' +
         '<td>$' + r.vol_24h_m.toFixed(1) + 'M</td>' +
         '<td>' + r.rvol.toFixed(2) + 'x</td>' +
         '</tr>';
@@ -639,6 +644,7 @@ async function fetchTopstepMarkets() {
         items.push({
           hl_coin: full, cme_sym: spec.cme, name: spec.name, cat: spec.cat, tv: spec.tv,
           microSym: spec.microSym, miniSym: spec.miniSym, microPt: spec.microPt, miniPt: spec.miniPt,
+          tickSize: spec.tickSize, tickVal: spec.tickVal,
           topstep: spec.topstep, mark_px: px, prev_px: prev,
           chg_24h_pct: (px - prev) / prev * 100,
           vol_24h_m: vlm / 1e6,
@@ -712,7 +718,9 @@ async function selectCoin(hlCoin) {
   document.getElementById('pCoin').textContent = item.cme_sym;
   document.getElementById('pCatTag').innerHTML = '<span class="tag cat">' + item.cat + '</span>';
   document.getElementById('pPx').textContent = fmtPx(item.mark_px);
-  document.getElementById('pMeta').textContent = item.name + ' · 1pt: ' + item.microSym + ' $' + item.microPt + ' / ' + item.miniSym + ' $' + item.miniPt + ' (피드: ' + item.hl_coin + ')';
+  const v10 = item.microPt * 10;
+  const v10Str = v10 >= 1000 ? ('$' + Math.round(v10).toLocaleString()) : ('$' + (Number.isInteger(v10) ? v10 : v10.toFixed(1)));
+  document.getElementById('pMeta').textContent = item.microSym + ' 1계약: 1틱(' + item.tickSize + 'pt) = $' + item.tickVal + ' · 1pt = $' + item.microPt + ' · 10pt = ' + v10Str;
   renderTable();
   await loadCoinChart();
 }
