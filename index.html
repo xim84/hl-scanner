@@ -172,7 +172,7 @@ canvas { width: 100%; height: 100%; display: block; }
           <th onclick="sortBy('mark_px')">실시간가</th>
           <th onclick="sortBy('chg_24h_pct')">24h등락</th>
           <th onclick="sortBy('range_24h_pct')">일중변동폭</th>
-          <th onclick="sortBy('tickVal')">마이크로 1틱 (크기 · 가치)</th>
+          <th onclick="sortBy('tickVal')">마이크로 1틱 · $100 폭</th>
           <th onclick="sortBy('vol_24h_m')">거래대금($M)</th>
           <th onclick="sortBy('rvol')">RVOL</th>
         </tr>
@@ -590,14 +590,16 @@ function renderTable() {
       const chgCls = r.chg_24h_pct >= 0 ? 'pos' : 'neg';
       const isBr = r.sess_event && r.sess_event.type === 'BREACH';
       const cls = 'row' + (isBr ? ' breach-row' : '') + (r.hl_coin === selectedCoin ? ' sel' : '');
-      const tvStr = '$' + (Number.isInteger(r.tickVal) ? r.tickVal.toFixed(2) : (r.tickVal < 1 ? r.tickVal.toFixed(2) : r.tickVal.toFixed(2)));
+      const tvStr = '$' + r.tickVal.toFixed(2);
+      const pts100 = 100 / r.microPt;
+      const p100Str = pts100 >= 100 ? Math.round(pts100).toLocaleString() : (pts100 >= 1 ? (Number.isInteger(pts100) ? String(pts100) : pts100.toFixed(2)) : (pts100 >= 0.01 ? pts100.toFixed(2) : pts100.toFixed(4)));
       return '<tr class="' + cls + '" onclick="selectCoin(\'' + r.hl_coin + '\')">' +
         '<td><div class="coin-cell"><div class="coin-main">' + r.cme_sym + ' <span class="tag cat">' + r.cat + '</span></div><div class="coin-sub">' + r.name + ' · via ' + r.hl_coin + '</div></div></td>' +
         '<td id="sess_' + r.hl_coin + '" style="text-align:left">' + renderSessBadge(r.sess_event) + '</td>' +
         '<td id="px_' + r.hl_coin + '"><b>' + fmtPx(r.mark_px) + '</b></td>' +
         '<td class="' + chgCls + '">' + (r.chg_24h_pct >= 0 ? '+' : '') + r.chg_24h_pct.toFixed(2) + '%</td>' +
         '<td>' + r.range_24h_pct.toFixed(2) + '%</td>' +
-        '<td><span style="color:var(--muted)">' + r.tickSize + 'pt</span> · <b style="color:var(--blue)">' + tvStr + '</b></td>' +
+        '<td><span style="color:var(--muted)">' + r.tickSize + 'pt(' + tvStr + ')</span> · <b style="color:var(--blue)">' + p100Str + 'pt</b></td>' +
         '<td>$' + r.vol_24h_m.toFixed(1) + 'M</td>' +
         '<td>' + r.rvol.toFixed(2) + 'x</td>' +
         '</tr>';
@@ -716,7 +718,10 @@ async function selectCoin(hlCoin) {
   document.getElementById('pCoin').textContent = item.cme_sym;
   document.getElementById('pCatTag').innerHTML = '<span class="tag cat">' + item.cat + '</span>';
   document.getElementById('pPx').textContent = fmtPx(item.mark_px);
-  document.getElementById('pMeta').textContent = item.microSym + ' 1계약 · 1틱 크기: ' + item.tickSize + 'pt · 1틱 가치: $' + item.tickVal.toFixed(2);
+  const pts100 = 100 / item.microPt;
+  const p100Str = pts100 >= 100 ? Math.round(pts100).toLocaleString() : (pts100 >= 1 ? (Number.isInteger(pts100) ? String(pts100) : pts100.toFixed(2)) : (pts100 >= 0.01 ? pts100.toFixed(2) : pts100.toFixed(4)));
+  const ticks100 = Math.round(100 / item.tickVal);
+  document.getElementById('pMeta').textContent = item.microSym + ' 1계약 · 1틱: ' + item.tickSize + 'pt($' + item.tickVal.toFixed(2) + ') · $100 폭: ' + p100Str + 'pt (' + ticks100.toLocaleString() + '틱)';
   renderTable();
   await loadCoinChart();
 }
