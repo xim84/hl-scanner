@@ -21,9 +21,9 @@ body { background: var(--bg); color: var(--text); padding: 14px 18px; font-size:
 .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 button, select, input { background: var(--card2); color: var(--text); border: 1px solid var(--border); border-radius: 7px; padding: 6px 10px; font-size: 12px; }
 button { cursor: pointer; font-weight: 600; transition: all 0.15s; }
-button:hover { border-color: var(--blue); }
+button:hover:not(:disabled) { border-color: var(--blue); }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
 button.primary { background: var(--green); color: #052e16; border-color: var(--green); }
-button.primary:hover { filter: brightness(1.08); }
 .filters { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; margin-bottom: 10px; }
 .fg { display: flex; align-items: center; gap: 5px; color: var(--muted); font-size: 12px; }
 .fg input[type=number] { width: 62px; text-align: right; padding: 4px 6px; }
@@ -50,6 +50,7 @@ tr.row.dim { opacity: 0.45; }
 .bar-bg { display: inline-block; width: 48px; height: 6px; background: rgba(255,255,255,0.10); border-radius: 3px; vertical-align: middle; margin-left: 6px; overflow: hidden; }
 .bar-fg { height: 100%; background: var(--blue); }
 .foot { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 11px; margin-top: 8px; flex-wrap: wrap; gap: 8px; }
+.empty { text-align: center; padding: 28px; color: var(--muted); }
 </style>
 </head>
 <body>
@@ -64,8 +65,8 @@ tr.row.dim { opacity: 0.45; }
       <option value="same" selected>클릭: 같은 HL 창 전환 (추천)</option>
       <option value="new">클릭: 새 탭 열기</option>
     </select>
-    <button class="primary" onclick="fetchLiveHL()">실시간 갱신</button>
-    <button id="autoBtn" onclick="toggleAuto()">자동갱신 30s ON</button>
+    <button id="refreshBtn" class="primary" onclick="fetchLiveHL(true)">실시간 갱신</button>
+    <button id="autoBtn" onclick="toggleAuto()">자동갱신 60s ON</button>
   </div>
 </div>
 
@@ -81,7 +82,7 @@ tr.row.dim { opacity: 0.45; }
   <div class="fg">OI&ge;$<input id="fOi" type="number" value="10" step="5" onchange="render()"/>M</div>
   <div class="fg">V/OI&ge;<input id="fVoi" type="number" value="0.25" step="0.05" onchange="render()"/></div>
   <div class="fg">|8h펀딩|&le;<input id="fFund" type="number" value="0.05" step="0.01" onchange="render()"/>%</div>
-  <div class="fg">24h변동폭&ge;<input id="fRng" type="number" value="3.0" step="0.5" onchange="render()"/>%</div>
+  <div class="fg">24h변동폭&ge;<input id="fRng" type="number" value="2.5" step="0.5" onchange="render()"/>%</div>
   <label class="fg" style="cursor:pointer"><input id="fPassOnly" type="checkbox" onchange="render()"/> 통과 종목만</label>
 </div>
 
@@ -103,7 +104,7 @@ tr.row.dim { opacity: 0.45; }
         <th>필터 상태</th>
       </tr>
     </thead>
-    <tbody id="tbody"></tbody>
+    <tbody id="tbody"><tr><td colspan="12" class="empty">하이퍼리퀴드 실시간 시세 불러오는 중...</td></tr></tbody>
   </table>
 </div>
 
@@ -115,7 +116,7 @@ tr.row.dim { opacity: 0.45; }
 <script>
 let DATA = [];
 let sortKey = 'score', sortAsc = false, activeCoin = '';
-let autoTimer = null;
+let autoTimer = null, isScanning = false;
 
 function openHL(coin) {
   activeCoin = coin;
@@ -135,6 +136,21 @@ function fmtPx(p) {
   if (p >= 1000) return p.toLocaleString(undefined, {maximumFractionDigits: 1});
   if (p >= 1) return p.toLocaleString(undefined, {maximumFractionDigits: 3});
   return p.toPrecision(4);
+}
+
+function rescore(arr) {
+  if (!arr.length) return;
+  const pctRank = (fn) => {
+    const vals = arr.map(fn);
+    return vals.map(v => vals.filter(x => x <= v).length / vals.length);
+  };
+  const rRng = pctRank(x => x.range_24h_pct);
+  const rRvol = pctRank(x => x.rvol);
+  const rVoi = pctRank(x => x.vol_oi);
+  const rVol = pctRank(x => x.vol_24h_m);
+  arr.forEach((x, i) => {
+    x.score = (0.40 * rRng[i] + 0.30 * rRvol[i] + 0.20 * rVoi[i] + 0.10 * rVol[i]) * 100;
+  });
 }
 
 function evaluate(rows) {
@@ -162,6 +178,7 @@ function sortBy(k) {
 }
 
 function render() {
+  if (!DATA.length) return;
   const dex = document.getElementById('fDex').value;
   const passOnly = document.getElementById('fPassOnly').checked;
   let rows = evaluate(DATA);
@@ -178,33 +195,34 @@ function render() {
   });
 
   const maxFund = parseFloat(document.getElementById('fFund').value) || 0.05;
-  document.getElementById('tbody').innerHTML = rows.map(r => {
-    const chgCls = r.chg_24h_pct >= 0 ? 'pos' : 'neg';
-    const fundWarn = Math.abs(r.fund_8h_pct) > maxFund;
-    let sigHtml = '';
-    if (r.fd3_signal) {
-      sigHtml += '<span class="tag ' + (r.fd3_signal.includes('LONG') ? 'long' : 'short') + '">' + r.fd3_signal + '</span> ';
-    }
-    if (r.fvg_signal) {
-      sigHtml += '<span class="tag fvg">' + r.fvg_signal + '</span>';
-    }
-    const dispCoin = r.coin.replace('xyz:', '');
-    const cls = 'row' + (r._pass ? '' : ' dim') + (r.coin === activeCoin ? ' active-row' : '');
-    return '<tr class="' + cls + '" onclick="openHL(\'' + r.coin + '\')">' +
-      '<td><div class="coin-cell">' + dispCoin + (r.is_hip3 ? '<span class="tag xyz">xyz</span>' : '') + '</div></td>' +
-      '<td><b>' + r.score.toFixed(1) + '</b><span class="bar-bg"><span class="bar-fg" style="width:' + Math.min(100, r.score) + '%"></span></span></td>' +
-      '<td>' + fmtPx(r.mark_px) + '</td>' +
-      '<td class="' + chgCls + '">' + (r.chg_24h_pct >= 0 ? '+' : '') + r.chg_24h_pct.toFixed(2) + '%</td>' +
-      '<td><b>' + r.range_24h_pct.toFixed(1) + '%</b></td>' +
-      '<td>$' + r.vol_24h_m.toFixed(1) + 'M</td>' +
-      '<td>$' + r.oi_m.toFixed(1) + 'M</td>' +
-      '<td>' + r.vol_oi.toFixed(2) + '</td>' +
-      '<td>' + r.rvol.toFixed(2) + 'x</td>' +
-      '<td class="' + (fundWarn ? 'warn' : '') + '">' + (r.fund_8h_pct >= 0 ? '+' : '') + r.fund_8h_pct.toFixed(4) + '%</td>' +
-      '<td style="text-align:left">' + (sigHtml || '-') + '</td>' +
-      '<td style="color:' + (r._pass ? 'var(--green)' : 'var(--muted)') + '">' + r._status + '</td>' +
-      '</tr>';
-  }).join('');
+  const tb = document.getElementById('tbody');
+  if (!rows.length) {
+    tb.innerHTML = '<tr><td colspan="12" class="empty">현재 필터 조건에 맞는 종목이 없습니다. 필터를 조금 완화해 보세요.</td></tr>';
+  } else {
+    tb.innerHTML = rows.map(r => {
+      const chgCls = r.chg_24h_pct >= 0 ? 'pos' : 'neg';
+      const fundWarn = Math.abs(r.fund_8h_pct) > maxFund;
+      let sigHtml = '';
+      if (r.fd3_signal) sigHtml += '<span class="tag ' + (r.fd3_signal.includes('LONG') ? 'long' : 'short') + '">' + r.fd3_signal + '</span> ';
+      if (r.fvg_signal) sigHtml += '<span class="tag fvg">' + r.fvg_signal + '</span>';
+      const dispCoin = r.coin.replace('xyz:', '');
+      const cls = 'row' + (r._pass ? '' : ' dim') + (r.coin === activeCoin ? ' active-row' : '');
+      return '<tr class="' + cls + '" onclick="openHL(\'' + r.coin + '\')">' +
+        '<td><div class="coin-cell">' + dispCoin + (r.is_hip3 ? '<span class="tag xyz">xyz</span>' : '') + '</div></td>' +
+        '<td><b>' + r.score.toFixed(1) + '</b><span class="bar-bg"><span class="bar-fg" style="width:' + Math.min(100, r.score) + '%"></span></span></td>' +
+        '<td>' + fmtPx(r.mark_px) + '</td>' +
+        '<td class="' + chgCls + '">' + (r.chg_24h_pct >= 0 ? '+' : '') + r.chg_24h_pct.toFixed(2) + '%</td>' +
+        '<td><b>' + r.range_24h_pct.toFixed(1) + '%</b>' + (r._candleDone ? '' : '<span style="color:var(--muted);font-size:9px">~</span>') + '</td>' +
+        '<td>$' + r.vol_24h_m.toFixed(1) + 'M</td>' +
+        '<td>$' + r.oi_m.toFixed(1) + 'M</td>' +
+        '<td>' + r.vol_oi.toFixed(2) + '</td>' +
+        '<td>' + r.rvol.toFixed(2) + 'x</td>' +
+        '<td class="' + (fundWarn ? 'warn' : '') + '">' + (r.fund_8h_pct >= 0 ? '+' : '') + r.fund_8h_pct.toFixed(4) + '%</td>' +
+        '<td style="text-align:left">' + (sigHtml || '-') + '</td>' +
+        '<td style="color:' + (r._pass ? 'var(--green)' : 'var(--muted)') + '">' + r._status + '</td>' +
+        '</tr>';
+    }).join('');
+  }
   document.getElementById('cntInfo').textContent = '통과 ' + passCnt + ' / 표시 ' + rows.length + '종목';
 }
 
@@ -212,18 +230,17 @@ async function postHL(body) {
   const res = await fetch('https://api.hyperliquid.xyz/info', {
     method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)
   });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
   return res.json();
 }
 
 function detect1hFvg(cs, px) {
   if (!cs || cs.length < 30) return '';
   const n = cs.length;
-  // Simple EMA50 direction
   let ema = parseFloat(cs[0].c);
   const k = 2 / 51;
   for (let i = 1; i < n; i++) ema = parseFloat(cs[i].c) * k + ema * (1 - k);
   const dir = px > ema ? 1 : -1;
-  // Average bar range as ATR proxy
   let atrSum = 0;
   for (let i = Math.max(0, n - 14); i < n; i++) atrSum += parseFloat(cs[i].h) - parseFloat(cs[i].l);
   const atr = atrSum / 14;
@@ -244,15 +261,25 @@ function detect1hFvg(cs, px) {
   return '';
 }
 
-async function fetchLiveHL() {
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+async function fetchLiveHL(includeCandles = true) {
+  if (isScanning) return;
+  isScanning = true;
   const badge = document.getElementById('modeBadge');
-  badge.textContent = 'API 스캔 중...';
+  const btn = document.getElementById('refreshBtn');
+  btn.disabled = true;
+  badge.textContent = '시세 수신 중...';
   badge.className = 'pill loading';
+
   try {
+    // Phase 1: Instant 2-call meta fetch -> IMMEDIATELY render table!
     const [nat, xyz] = await Promise.all([
       postHL({type: 'metaAndAssetCtxs'}),
       postHL({type: 'metaAndAssetCtxs', dex: 'xyz'}).catch(() => null)
     ]);
+
+    const prevMap = new Map(DATA.map(d => [d.coin, d]));
     const raw = [];
     const pushDex = (resp, isHip3) => {
       if (!resp || !resp[0]) return;
@@ -263,15 +290,22 @@ async function fetchLiveHL() {
         const prev = parseFloat(c.prevDayPx || px || 1);
         const vlm = parseFloat(c.dayNtlVlm || 0);
         const oi = parseFloat(c.openInterest || 0) * px;
-        if (vlm < 3e6) return;
+        if (vlm < 2e6 || px <= 0) return;
+        const fullCoin = (isHip3 && !m.name.includes(':')) ? ('xyz:' + m.name) : m.name;
+        const old = prevMap.get(fullCoin);
         raw.push({
-          coin: m.name, is_hip3: isHip3, mark_px: px,
+          coin: fullCoin, is_hip3: isHip3, mark_px: px,
           chg_24h_pct: (px - prev) / prev * 100,
           vol_24h_m: vlm / 1e6, oi_m: oi / 1e6,
           vol_oi: oi > 0 ? vlm / oi : 0,
           fund_8h_pct: parseFloat(c.funding || 0) * 8 * 100,
-          range_24h_pct: Math.abs((px - prev) / prev * 100) * 1.4,
-          rvol: 1.0, mom_14d: 0, fd3_signal: '', fvg_signal: '', score: 50
+          range_24h_pct: old && old._candleDone ? old.range_24h_pct : Math.max(Math.abs((px - prev) / prev * 100) * 1.5, 1.0),
+          rvol: old && old._candleDone ? old.rvol : 1.0,
+          mom_14d: old ? old.mom_14d : 0,
+          fd3_signal: old ? old.fd3_signal : '',
+          fvg_signal: old ? old.fvg_signal : '',
+          score: 50,
+          _candleDone: old ? old._candleDone : false
         });
       });
     };
@@ -279,63 +313,72 @@ async function fetchLiveHL() {
     pushDex(xyz, true);
 
     raw.sort((a, b) => b.vol_24h_m - a.vol_24h_m);
-    const top30 = raw.slice(0, 30);
-    const now = Date.now(), start15d = now - 15 * 86400 * 1000;
-    await Promise.all(top30.map(async item => {
-      try {
-        const cs = await postHL({type: 'candleSnapshot', req: {coin: item.coin, interval: '1h', startTime: start15d, endTime: now}});
-        if (cs && cs.length >= 24) {
-          const last24 = cs.slice(-24);
-          const hi = Math.max(...last24.map(x => parseFloat(x.h)));
-          const lo = Math.min(...last24.map(x => parseFloat(x.l)));
-          item.range_24h_pct = (hi - lo) / item.mark_px * 100;
-          const v24 = last24.reduce((s, x) => s + parseFloat(x.v) * parseFloat(x.c), 0);
-          const last7d = cs.slice(-168);
-          const v7d = last7d.reduce((s, x) => s + parseFloat(x.v) * parseFloat(x.c), 0) / (last7d.length / 24);
-          item.rvol = v7d > 0 ? v24 / v7d : 1.0;
-          // 14d risk-adjusted momentum (FD3)
-          if (cs.length >= 300) {
-            const p0 = parseFloat(cs[cs.length - 300].c);
-            const p1 = parseFloat(cs[cs.length - 1].c);
-            const rets = [];
-            for (let i = cs.length - 299; i < cs.length; i += 12) {
-              const a = parseFloat(cs[i - 12].c), b = parseFloat(cs[i].c);
-              if (a > 0) rets.push((b - a) / a);
+    const top25 = raw.slice(0, 25);
+    rescore(top25);
+    DATA = top25;
+    document.getElementById('updTime').textContent = '시세: ' + new Date().toLocaleTimeString();
+    render(); // <-- INSTANT RENDER (<0.5s)!
+
+    // Phase 2: Rate-limit-safe batched candle fetch (4 at a time, 300ms pause)
+    if (includeCandles) {
+      const now = Date.now(), start15d = now - 15 * 86400 * 1000;
+      const batchSize = 4;
+      for (let b = 0; b < top25.length; b += batchSize) {
+        badge.textContent = '캔들 분석 ' + Math.min(b + batchSize, top25.length) + '/' + top25.length;
+        const chunk = top25.slice(b, b + batchSize);
+        await Promise.all(chunk.map(async item => {
+          try {
+            const cs = await postHL({type: 'candleSnapshot', req: {coin: item.coin, interval: '1h', startTime: start15d, endTime: now}});
+            if (cs && cs.length >= 24) {
+              const last24 = cs.slice(-24);
+              const hi = Math.max(...last24.map(x => parseFloat(x.h)));
+              const lo = Math.min(...last24.map(x => parseFloat(x.l)));
+              item.range_24h_pct = (hi - lo) / item.mark_px * 100;
+              const v24 = last24.reduce((s, x) => s + parseFloat(x.v) * parseFloat(x.c), 0);
+              const last7d = cs.slice(-168);
+              const v7d = last7d.reduce((s, x) => s + parseFloat(x.v) * parseFloat(x.c), 0) / (last7d.length / 24);
+              item.rvol = v7d > 0 ? v24 / v7d : 1.0;
+              if (cs.length >= 300) {
+                const p0 = parseFloat(cs[cs.length - 300].c), p1 = parseFloat(cs[cs.length - 1].c);
+                const rets = [];
+                for (let i = cs.length - 299; i < cs.length; i += 12) {
+                  const a = parseFloat(cs[i - 12].c), bPx = parseFloat(cs[i].c);
+                  if (a > 0) rets.push((bPx - a) / a);
+                }
+                const mean = rets.reduce((s, x) => s + x, 0) / rets.length;
+                const std = Math.sqrt(rets.reduce((s, x) => s + (x - mean) ** 2, 0) / Math.max(1, rets.length));
+                item.mom_14d = std > 0 ? ((p1 / p0 - 1) / (std * Math.sqrt(rets.length))) : 0;
+              }
+              item.fvg_signal = detect1hFvg(cs, item.mark_px);
+              item._candleDone = true;
             }
-            const mean = rets.reduce((s, x) => s + x, 0) / rets.length;
-            const std = Math.sqrt(rets.reduce((s, x) => s + (x - mean) ** 2, 0) / Math.max(1, rets.length));
-            item.mom_14d = std > 0 ? ((p1 / p0 - 1) / (std * Math.sqrt(rets.length))) : 0;
-          }
-          item.fvg_signal = detect1hFvg(cs, item.mark_px);
-        }
-      } catch (e) {}
-    }));
+          } catch (e) {}
+        }));
+        rescore(top25);
+        render();
+        if (b + batchSize < top25.length) await sleep(300);
+      }
 
-    // FD3 Top-3 Long / Bot-3 Short among crypto coins
-    const cryptos = top30.filter(x => !x.is_hip3 && x.mom_14d !== 0).sort((a, b) => b.mom_14d - a.mom_14d);
-    cryptos.slice(0, 3).forEach(x => x.fd3_signal = 'FD3 LONG');
-    cryptos.slice(-3).forEach(x => { if (x.fund_8h_pct >= -0.05) x.fd3_signal = 'FD3 SHORT'; });
+      // Update FD3 Top-3 Long / Bot-3 Short among crypto coins
+      top25.forEach(x => x.fd3_signal = '');
+      const cryptos = top25.filter(x => !x.is_hip3 && x.mom_14d !== 0).sort((a, b) => b.mom_14d - a.mom_14d);
+      cryptos.slice(0, 3).forEach(x => x.fd3_signal = 'FD3 LONG');
+      cryptos.slice(-3).forEach(x => { if (x.fund_8h_pct >= -0.05) x.fd3_signal = 'FD3 SHORT'; });
+      render();
+    }
 
-    const pctRank = (arr, fn) => {
-      const vals = arr.map(fn);
-      return vals.map(v => vals.filter(x => x <= v).length / vals.length);
-    };
-    const rRng = pctRank(top30, x => x.range_24h_pct);
-    const rRvol = pctRank(top30, x => x.rvol);
-    const rVoi = pctRank(top30, x => x.vol_oi);
-    const rVol = pctRank(top30, x => x.vol_24h_m);
-    top30.forEach((x, i) => {
-      x.score = (0.40 * rRng[i] + 0.30 * rRvol[i] + 0.20 * rVoi[i] + 0.10 * rVol[i]) * 100;
-    });
-
-    DATA = top30;
-    badge.textContent = 'LIVE API 연결됨';
+    badge.textContent = 'LIVE 연결됨';
     badge.className = 'pill';
-    document.getElementById('updTime').textContent = '갱신: ' + new Date().toLocaleTimeString();
-    render();
+    document.getElementById('updTime').textContent = '완료: ' + new Date().toLocaleTimeString();
   } catch (err) {
-    badge.textContent = 'API 연결 오류 (새로고침 시도)';
+    badge.textContent = 'API 지연 (' + err.message + ')';
     badge.className = 'pill err';
+    if (!DATA.length) {
+      document.getElementById('tbody').innerHTML = '<tr><td colspan="12" class="empty">API 일시 제한 또는 네트워크 오류(' + err.message + '). 10초 뒤 다시 눌러주세요.</td></tr>';
+    }
+  } finally {
+    isScanning = false;
+    btn.disabled = false;
   }
 }
 
@@ -344,12 +387,12 @@ function toggleAuto() {
   if (autoTimer) {
     clearInterval(autoTimer); autoTimer = null; btn.textContent = '자동갱신 OFF';
   } else {
-    autoTimer = setInterval(fetchLiveHL, 30000); btn.textContent = '자동갱신 30s ON';
+    autoTimer = setInterval(() => fetchLiveHL(true), 60000); btn.textContent = '자동갱신 60s ON';
   }
 }
 
-fetchLiveHL();
-autoTimer = setInterval(fetchLiveHL, 30000);
+fetchLiveHL(true);
+autoTimer = setInterval(() => fetchLiveHL(true), 60000);
 </script>
 </body>
 </html>
