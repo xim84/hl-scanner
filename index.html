@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Topstep CME 세션 · 스윕 FVG 터미널</title>
+<title>HL 스캐너 V3 · 세션 & FVG</title>
 <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACh0lEQVR4AdRWTWsTURS9mVgQcZKUkCoiFjexruJOLe3ehT9AQQpSsGbjF9ZKQdy2unRji4oFu/YX6EK7ERfOoiCiqHGlaGgSXDSVNp4zTK5x5jXJZCaFhnfyzjvv5tzz3oQQS3yvVCp1Kp1OL2QymVeYf2FuRIHnQa+H9Pa1k9YAe1E8n0gkVoBLKBzHnMUcaXge9JoCX0GPORgOAO5wA+CEBWw4KLgFJN2dPrzRG5hBv7dAgS3cAI1G4zw2jlGIE0dLz4QweBbYk7pl2/YoyDSw02Oat2DhNYHTuzexkwnYE7dQZOMTcTe2J8/IkdVFtSWnpoJHEGLE4pu3jm3KFM9K0t6nfuTUVPAIbmCEN5D21rFNe3KZgJdJw+EPMECguFuh9HNNiG7rTXWRApgMw2q7M8DkVFFWP3/Tw5JTUyEEaXsDx9+UhfD7Fa9cE/yAqUxOTYUQpG2A7XxyQ0OBLZMWKDIIPQUw+Pwn1ZZfylb9j2rk1FRoIcYAg+cuS/7FVy0jp6ZCB1KefSKl/EWtIqemQgsxBshOXJXkflvLyKmpECMxBhjIBp9xq7a89FTq9brGIKemQghiDNDp87M3r0v+8EEtI6emQgjSU4Bu/b8MXxCiXX1fA7Rr3Nzb3QGGc4NCNE/Ty2zhT8EP/wfXni/J1sa/bzk5NX9d1DV78xE4fqPvczfkw/ghlcmpqRAfcYwB4vPv6OTwETzGVWx0LI2/4Df6PrJqtdpHeN8FAuP9yawQgY14hDvo/YmPQKrV6n2keRePb1cuTqVSecBKNwDIJkKMIsQ8sIl1Xwa9gXtofhoN3D7NAFjLOkLcRsEYsADhNeYy5kjD86DXIvgYeszAcB1wx18AAAD//wl+QDUAAAAGSURBVAMAKIPtlsIr8rYAAAAASUVORK5CYII=">
 <style>
 :root {
@@ -146,13 +146,50 @@ canvas { width: 100%; height: 100%; display: block; }
 
 .toast { position: fixed; bottom: 16px; right: 18px; background: #10b981; color: #052e16; font-weight: 700; padding: 7px 14px; border-radius: 8px; font-size: 12px; opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 99; }
 .toast.show { opacity: 1; }
+
+.vbox { border:1px solid #293842; background:linear-gradient(115deg,#101d26,#15171c); border-radius:9px; padding:11px; line-height:1.6; font-variant-numeric:tabular-nums }
+.vhead,.vline,.vbar { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:4px }
+.vbar { margin-bottom:7px; color:#abb9c9; font-size:11px }
+.vhead { color:#85d4ff; font-size:11px; font-weight:700; margin-bottom:5px }
+.vline { margin-top:4px; font-size:12px }
+.vgrade { display:inline-block; background:#174458; color:#aeeaff; padding:1px 5px; border-radius:4px; margin-right:4px }
+.late { color:#ffb85a }
+.dim { color:#98a4b4 }
+.met { color:#64d9bf }
+.meter { height:4px; background:#2b3741; border-radius:3px; margin:6px 0 }
+.meter i { height:100%; display:block; background:#58c5f6 }
+.rules { display:flex; flex-wrap:wrap; gap:3px 10px; margin:7px 0; font-size:11px }
+.vbox summary { cursor:pointer; margin-top:6px; padding-top:5px; border-top:1px solid #ffffff18; color:#b4cde2 }
+.mapline { display:grid; grid-template-columns:1.35fr 1fr 1fr; text-align:right; padding:3px 5px; font-size:12px }
+.mapline span:first-child { text-align:left }
+.current { background:#173b51; color:#94d7ff }
+.cluster { color:#ccb2ff }
+@media(max-width:1080px){.main{grid-template-columns:minmax(0,1fr)} .tbl-wrap{max-height:50vh} .panel,.left-col{min-width:0}}
+@media(max-height:700px){body{overflow:auto;height:auto}.main{min-height:680px}.tbl-wrap{max-height:55vh}}
+
+#reviewDialog {width:min(960px,95vw);max-height:90vh;margin:auto;background:#101215;color:#e8edf4;border:1px solid #35404e;border-radius:14px;padding:18px;color-scheme:dark}
+#reviewDialog::backdrop {background:#05080bba}
+#metrics {display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+#metrics button {background:#181e25;text-align:left;padding:12px;color:#a9bbce;white-space:normal}
+#metrics b {display:block;font-size:21px;color:#e2eef9;margin:7px 0}
+#metrics .chosen {background:#112d39;border-color:#38bdf8}
+#metrics .chosen b,.smt {color:#69d9ff}
+#sessionStats {padding:7px 0 14px}
+#reviewDialog p {color:#a5b4c6;line-height:1.65;margin:10px 0 0}
+#reviewDialog th {cursor:default}
+#reviewDialog td {font-variant-numeric:tabular-nums}
+.storyNote {margin:7px 0;padding:7px 9px;background:#172f3d;border-left:2px solid #42bbed;color:#d7ecfc}
+#smtBox {padding:6px 10px;background:#121d24;border:1px solid #243a45;border-radius:7px;margin-bottom:7px}
+#smtBox summary {cursor:pointer}
+#smtInfo {font-size:11px;margin-left:8px}
+@media(max-width:620px){#metrics{grid-template-columns:repeat(2,1fr)}#reviewDialog{padding:10px}.vbar{gap:6px}.actions{flex-wrap:wrap}}
 </style>
 </head>
 <body>
 
 <div class="top">
   <div class="brand">
-    <h1>Topstep CME 세션 · 스윕 FVG 터미널</h1>
+    <h1>HL 스캐너 V3 · 세션 & FVG</h1>
     <span id="liveBadge" class="pill ws">연결 중...</span>
     <span id="apiBadge" class="pill">스캔 대기</span>
     <div class="thermo">
@@ -166,7 +203,8 @@ canvas { width: 100%; height: 100%; display: block; }
       <option value="AMON" selected>AMON (서머타임 · KST)</option>
       <option value="UTC">UTC 원본</option>
     </select>
-    <button id="alertBtn" onclick="toggleAlert()">🔔 돌파 알림 OFF</button>
+    <button class="blue" onclick="renderReview();document.getElementById('reviewDialog').showModal()">자동 복기 · 통계</button>
+    <button id="alertBtn" onclick="toggleAlert()">🔔 돌파·터치 알림 OFF</button>
     <button id="refreshBtn" class="primary" onclick="fetchTopstepMarkets()">재스캔</button>
   </div>
 </div>
@@ -200,11 +238,17 @@ canvas { width: 100%; height: 100%; display: block; }
 <div class="main">
   <!-- LEFT COLUMN: COMPACT TABLE + LARGE PROMINENT HISTORY LOG -->
   <div class="left-col">
+    <details id="smtBox"><summary><b class="smt" id="smtLabel">SMT · 분석 중</b><span class="dim" id="smtInfo"></span></summary>
+      <div id="smtList"></div><small class="dim">같은 세션 종료 후 직전 마감 봉까지 일부 지수만 고점 또는 저점을 돌파한 경우입니다. 종목별 최신 종료 세션을 비교하며, 뒤늦게 모두 돌파하면 사라집니다. Hyperliquid 대체 시세 기준입니다.</small></details>
+    <div class="vbar"><span>Hyperliquid · CME 참고용 &nbsp; / &nbsp; 등급은 조건 점수</span>
+      <select id="vfilter" onchange="renderTable()" aria-label="셋업 필터">
+        <option value="all">전체 셋업</option><option value="active">활성 FVG</option><option value="high">A등급 이상</option><option value="mid">CE 도달</option></select></div>
     <div class="tbl-wrap">
       <table>
         <thead>
           <tr>
             <th onclick="sortBy('cme_sym')">Topstep 종목</th>
+            <th onclick="sortBy('rank')" style="text-align:left">등급 · 진행 단계 ↕</th>
             <th onclick="sortBy('sess_priority')" style="text-align:left">세션 돌파 · 스윕FVG · 💎중첩</th>
             <th onclick="sortBy('htf_dist_pct')" style="text-align:left">상위(4H·PDH/L)</th>
             <th title="15m · 1H · 4H EMA50 추세 정렬">추세(15·1·4)</th>
@@ -213,7 +257,7 @@ canvas { width: 100%; height: 100%; display: block; }
             <th onclick="sortBy('tickVal')">마이크로 1틱 · $100폭</th>
           </tr>
         </thead>
-        <tbody id="tbody"><tr><td colspan="7" class="empty">Topstep CME 실시간 피드 불러오는 중...</td></tr></tbody>
+        <tbody id="tbody"><tr><td colspan="8" class="empty">Hyperliquid 시세 불러오는 중...</td></tr></tbody>
       </table>
     </div>
 
@@ -257,6 +301,18 @@ canvas { width: 100%; height: 100%; display: block; }
       </div>
     </div>
 
+    <section class="vbox">
+      <div class="vhead">15M &nbsp; / &nbsp; 셋업 추적 <span class="dim">최근 24시간 · KST</span></div>
+      <div id="setupInfo">분석 대기</div>
+      <details open><summary>세션 시나리오</summary><div id="story"></div></details>
+      <details id="mapDetails"><summary>미회수 유동성 &nbsp; · &nbsp; ◆ 0.15% 이내 중첩</summary>
+        <div id="liquidity" style="max-height:160px;overflow:auto"></div></details>
+      <details><summary>판정 기준과 알림</summary>
+      지도에는 세션, 전일, UTC 전주, 4H 스윙, 미터치 4H FVG, 48시간 내 0.05% 이내 연속 스윙 고저점을 표시합니다.<br>
+      최근 확정된 스윕 FVG 한 건을 추적합니다. 복귀는 돌파 후 5봉 이내, FVG는 복귀 다음 8봉 이내입니다. CE는 갭의 중간값입니다. CE 이후 유리한 쪽 갭 밖에서 마감하면 반응 확인, 반대편 종가 이탈 또는 스윕 극값 터치 시 무효입니다.<br>
+      확정 시점의 세션·전일·4H 목표와 스윕 극값 기준으로 계산합니다. CE보다 불리한 가격에서 남은 보상이 위험의 2배 미만이면 추격 주의입니다. 수수료와 슬리피지는 제외합니다.<br>
+      S ≥ 90 · A ≥ 75 · B ≥ 60 · C &lt; 60. 점수는 승률이 아닙니다. 알림 ON 시 페이지가 열린 동안 Topstep 대상의 새 터치·CE를 알립니다. 5초 시세와 2분 봉 조회 사이에 지연이 생길 수 있습니다.</details>
+    </section>
     <div class="tf-bar">
       <div class="tf-btns">
         <button id="tf15m" class="active-tf" onclick="setChartTF('15m')">15m</button>
@@ -332,7 +388,193 @@ canvas { width: 100%; height: 100%; display: block; }
 
 <div id="toast" class="toast">복사되었습니다</div>
 
+<dialog id="reviewDialog" aria-label="자동 복기 및 통계">
+  <div class="vline"><h2>자동 복기 · 가상 성과</h2><button onclick="document.getElementById('reviewDialog').close()">닫기 ×</button></div>
+  <div class="vline" style="margin-top:14px">
+    <div><select id="reviewCoin" aria-label="복기 종목" onchange="renderReview()"></select>
+    <select id="reviewSession" aria-label="스윕 세션" onchange="renderReview()"><option value="">전체 세션</option><option>Asia</option><option>London</option><option>NY</option></select>
+    <select id="reviewTarget" aria-label="복기 목표" onchange="renderReview()"><option value="0">1R</option><option value="1" selected>2R</option><option value="2">2.5R</option><option value="3">3R</option></select></div>
+    <span id="reviewStatus" class="dim"></span>
+  </div>
+  <div id="metrics"></div><div id="sessionStats" class="vline"></div>
+  <div style="overflow:auto;max-height:39vh"><table><thead><tr><th>확정 KST</th><th>종목</th><th>스윕 세션</th><th>방향</th><th>CE</th><th>손절선</th><th>진입 봉</th><th>결과</th><th>MFE</th><th>MAE</th></tr></thead><tbody id="reviewRows"></tbody></table>
+    <div id="noRows" class="empty">조건에 맞는 기록이 없습니다. 스캔이 완료되면 자동 갱신됩니다.</div></div>
+  <p>Topstep 대상 · Hyperliquid 기준 모의 결과입니다. 스캔마다 최근 7일 신호를 복원합니다. 15분 FVG 확정 후 24시간 안에 CE 첫 터치로 진입하며 스윕 극값까지를 1R로 봅니다. 비용 제외, 목표별 독립 집계입니다. 손절 또는 해당 목표가 먼저 확인된 건만 도달률과 평균 R에 포함합니다.</p>
+  <p>같은 봉의 선후가 불분명하면 제외합니다. MFE·MAE는 3R 또는 손절까지의 최대 유리·불리 움직임 추정치입니다. 진입 봉은 종가로 유리한 움직임을 확인하며 손절 봉의 유리한 움직임은 제외합니다. 7일 넘게 앱을 닫으면 일부 기록이 누락될 수 있습니다.</p>
+</dialog>
 <script>
+// Compare only the same completed session and the same observation window.
+const indexName=r=>/^(NQ|ES|YM)\b/.exec(r.cme_sym)?.[1];
+const sessionNames=['Asia','London','NY'];
+const stamp=t=>new Date(t+9*3600000).toISOString().slice(5,16).replace('T',' ');
+function sessionSnapshot(pool,bars){
+  const lines=[];
+  for(const name of sessionNames){
+    const pair=pool.filter(l=>l.sess===name).slice(-2);
+    for(const l of pair) lines.push({
+      name,high:l.isHigh,price:l.price,from:+bars[l.createdIdx].t,
+      breach:l.breachedIdx<0?null:+bars[l.breachedIdx].t,
+      back:l.reclaimedIdx<0?null:+bars[l.reclaimedIdx].t
+    });
+  }
+  const window=bars.slice(-192);
+  const incomplete=window.length<192 || window.some((b,i)=>i>0 && b.t-window[i-1].t!==M15);
+  return {lines,time:+bars.at(-1).t,incomplete};
+}
+function compareIndices(items){
+  const peers=new Map();
+  for(const r of items){
+    r.smt=[];
+    const name=indexName(r);
+    if(name && r.story && !r.story.incomplete) peers.set(name,r.story);
+  }
+  const latest=Math.max(...Array.from(peers.values(),x=>x.time));
+  const names=[...peers.keys()].filter(n=>peers.get(n).time===latest && Date.now()-latest<2*M15+120000);
+  const hits=[];
+  if(names.length>=2){
+    for(const line of peers.get(names[0]).lines){
+      const rows=names.map(n=>peers.get(n).lines.find(x=>x.name===line.name&&x.high===line.high&&x.from===line.from));
+      if(rows.some(x=>!x)) continue;
+      const swept=names.filter((n,i)=>rows[i].breach!=null);
+      const held=names.filter(n=>!swept.includes(n));
+      if(!swept.length || !held.length) continue;
+      const hit={...line,swept,held,time:Math.min(...rows.filter(x=>x.breach!=null).map(x=>x.breach))};
+      hits.push(hit);
+      items.filter(r=>swept.includes(indexName(r))).forEach(r=>r.smt.push(hit));
+    }
+  }
+  return {names,hits,latest};
+}
+function renderSMT(items){
+  const {names,hits,latest}=compareIndices(items);
+  const unavailable=['NQ','ES','YM'].filter(n=>!names.includes(n));
+  const status=names.length<2?'비교 데이터 부족':hits.length?hits.length+'건':'불일치 없음';
+  document.getElementById('smtLabel').textContent='SMT · '+status;
+  const info=document.getElementById('smtInfo');
+  info.textContent=(names.join(' / ')||'대기')+(unavailable.length?' · 제외 '+unavailable.join(', '):'')+
+    (names.length?' · '+stamp(latest+M15)+' 마감':'');
+  document.getElementById('smtList').innerHTML=hits.sort((a,b)=>b.time-a.time).map(h=>
+    `<div class="vline"><b class="${h.high?'neg':'pos'}">${h.name} ${h.high?'고점 · 약세':'저점 · 강세'}</b>
+    <span>${h.swept.join('·')} 돌파 / ${h.held.join('·')} 유지</span><span class="dim">${stamp(h.time)} 봉</span></div>`).join('');
+}
+function drawStory(r){
+  const el=document.getElementById('story');
+  const story=r?.story;
+  if(!story){el.textContent=r?.scanFailed?'분석 실패':'세션 분석 중';return}
+  const state=l=>l.breach==null?'유지':l.back==null?'돌파':'스윕·복귀';
+  let html=sessionNames.map(n=>{
+    const [h,l]=story.lines.filter(x=>x.name===n);
+    return l?`<div class="vline"><b>${n}</b><span>고 ${fmtPx(h.price)} · ${state(h)}</span><span>저 ${fmtPx(l.price)} · ${state(l)}</span></div>`:'';
+  }).join('');
+  const last=story.lines.filter(x=>x.back!=null && story.time-x.back<96*M15).sort((a,b)=>b.back-a.back)[0];
+  const s=r.setup, g=s?.gap;
+  let note='최근 복귀 없음 · 다음 세션 레벨 돌파 후 종가 복귀 관찰';
+  if(g&&!g.end&&(!last||last.back<=g.time)){
+    note=g.session+' '+(g.dir>0?'저점 복귀 · 상승':'고점 복귀 · 하락')+' FVG '+stage(r)+
+      ' · '+(g.mid?'반응 지속 여부':'CE '+fmtPx(g.ce))+' 관찰'+(g.target?' → '+g.target.label+' '+fmtPx(g.target.price):'')+
+      ' · '+fmtPx(g.stop)+' 터치 시 무효';
+  }else if(last){
+    const dir=last.high?-1:1;
+    const next=s?.levels.filter(x=>x.isHigh===(dir>0)&&(x.price-r.mark_px)*dir>0)
+      .sort((a,b)=>dir*(a.price-b.price))[0];
+    const intact=dir*(r.mark_px-last.price)>0;
+    note=last.name+(last.high?' 고점':' 저점')+' 복귀 후 '+(intact?
+      (dir>0?'상승':'하락')+' 반응 관찰'+(next?' → '+next.label+' '+fmtPx(next.price):'')+' · '+fmtPx(last.price)+' 재이탈 시 해제':'레벨 재이탈 · 시나리오 해제');
+  }
+  el.innerHTML=html+'<div class="storyNote">'+note+'</div><small class="dim">세션별 최근 종료 구간 · '+stamp(story.time+M15)+' 마감 기준</small>';
+}
+
+// Fixed-risk paper reviews. Only completed bars AFTER the formation bar count.
+const reviewKey='hl-reviews-3', targets=[1,2,2.5,3];
+let reviews=[], saveWarning='';
+try {
+  const rows=JSON.parse(localStorage.getItem(reviewKey)||'[]');
+  if(Array.isArray(rows)) reviews=rows;
+} catch {saveWarning='저장 기록 읽기 실패'}
+function replay(signal,bars,start){
+  const {dir,ce,stop,time}=signal, risk=Math.abs(ce-stop);
+  const record={...signal,entry:null,mfe:0,mae:0,outcomes:targets.map(()=>null),state:'대기',exit:null};
+  function finish(state,t,value){
+    record.state=state;
+    record.exit=t;
+    record.outcomes=record.outcomes.map(x=>x??value);
+    return record;
+  }
+  for(let i=start+1;i<bars.length && i<=start+96;i++){
+    const b=bars[i],t=+b.t;
+    if(t!==time+(i-start)*M15) return finish('데이터 누락',t,'?');
+    const best=((dir>0?+b.h:+b.l)-ce)*dir/risk;
+    const worst=((dir>0?+b.l:+b.h)-ce)*dir/risk;
+    const first=record.entry==null;
+    if(first){
+      if(worst>0) continue;
+      if(best<0) return finish('갭 통과',t,'?');
+      record.entry=t;
+      record.state='진행';
+    }
+    const stopHit=worst<=-1+1e-9;
+    // On entry bar only the close is known to follow entry. Do not credit pre-entry highs.
+    const certain=first?Math.max(0,(+b.c-ce)*dir/risk):best;
+    record.mae=Math.max(record.mae,Math.min(1,-worst));
+    if(!stopHit) record.mfe=Math.max(record.mfe,Math.min(3,certain));
+    for(let k=0;k<targets.length;k++){
+      if(record.outcomes[k]!=null) continue;
+      if(best+1e-9>=targets[k]){
+        record.outcomes[k]=stopHit || certain+1e-9<targets[k]?'?':targets[k];
+      }else if(stopHit) record.outcomes[k]=-1;
+    }
+    if(stopHit||best+1e-9>=3) return finish(record.outcomes[3]==='?'?'순서 불명':stopHit?'손절':'3R 도달',t,'?');
+  }
+  if(bars.length>start+96) return finish(record.entry==null?'미진입':'만료',+bars[start+96].t,'–');
+  return record;
+}
+function saveReviews(items){
+  const cutoff=Date.now()-90*86400000;
+  const key=x=>[x.profile,x.coin,x.time,x.dir].join('|');
+  const byKey=new Map(reviews.filter(x=>x.time>=cutoff).map(x=>[key(x),x]));
+  for(const item of items) for(const row of item.journal||[]) byKey.set(key(row),row);
+  reviews=[...byKey.values()].sort((a,b)=>b.time-a.time);
+  try{localStorage.setItem(reviewKey,JSON.stringify(reviews));saveWarning=''}
+  catch{saveWarning='브라우저 저장 실패 · 현재 화면에서만 유지'}
+  renderReview();
+}
+function stats(rows,k){
+  const resolved=rows.map(r=>r.outcomes[k]).filter(Number.isFinite);
+  return {n:resolved.length,win:resolved.filter(x=>x>0).length,mean:resolved.length?resolved.reduce((a,b)=>a+b,0)/resolved.length:null};
+}
+function renderReview(){
+  const id=name=>document.getElementById(name);
+  const profile=id('sessProfile').value, symbol=id('reviewCoin'),prev=symbol.value;
+  const all=reviews.filter(x=>x.profile===profile);
+  symbol.replaceChildren(new Option('전체 종목',''),...[...new Set(all.map(x=>x.symbol))].sort().map(x=>new Option(x,x)));
+  symbol.value=Array.from(symbol.options).some(o=>o.value===prev)?prev:'';
+  const rows=all.filter(x=>(!symbol.value||x.symbol===symbol.value)&&(!id('reviewSession').value||x.session===id('reviewSession').value));
+  id('reviewStatus').textContent=profile+' · 신호 '+rows.length+'건 · CE 진입 '+rows.filter(x=>x.entry!=null).length+'건 · '+(saveWarning||'이 브라우저에 90일 보관');
+  const rate=s=>s.n?(100*s.win/s.n).toFixed(1)+'%':'—';
+  const k=+id('reviewTarget').value;
+  id('metrics').innerHTML=targets.map((t,i)=>{
+    const s=stats(rows,i);
+    return `<button class="${k===i?'chosen':''}" onclick="document.getElementById('reviewTarget').value=${i};renderReview()">
+      ${t}R 도달률 <b>${rate(s)}</b>${s.win} / ${s.n}건 · 평균 ${showR(s.mean)}</button>`;
+  }).join('');
+  id('sessionStats').innerHTML=sessionNames.map(name=>{
+    const s=stats(rows.filter(x=>x.session===name),k);
+    return `<span>${name} &nbsp; <b>${rate(s)}</b> · ${s.n}건 · ${showR(s.mean)}</span>`;
+  }).join('');
+  const table=id('reviewRows');
+  table.replaceChildren();
+  for(const row of rows){
+    const tr=table.insertRow(), result=row.outcomes[k];
+    const label=Number.isFinite(result)?showR(result):result==='?'?'순서 불명':row.state;
+    for(const val of [stamp(row.time+M15),row.symbol,row.session,row.dir>0?'롱':'숏',fmtPx(row.ce),fmtPx(row.stop),
+      row.entry?stamp(row.entry):'—',label,row.entry?showR(row.mfe):'—',row.entry?showR(row.mae):'—']){
+      const td=tr.insertCell();td.textContent=val;
+      if(val===label) td.className=Number.isFinite(result)?result>0?'pos':'neg':'dim';
+    }
+  }
+  id('noRows').hidden=!!rows.length;
+}
+
 const TOPSTEP_MAP = [
   { match: /^xyz:(XYZ100|NDX|NAS100|NQ)$/i, cme: 'NQ / MNQ', name: '나스닥 100', cat: '지수', tv: 'CME_MINI:NQ1!', microSym: 'MNQ', miniSym: 'NQ', microPt: 2, miniPt: 20, tickSize: 0.25, tickVal: 0.50, topstep: true },
   { match: /^xyz:(S&P500|SP500|SPX|US500|ES)$/i, cme: 'ES / MES', name: 'S&P 500', cat: '지수', tv: 'CME_MINI:ES1!', microSym: 'MES', miniSym: 'ES', microPt: 5, miniPt: 50, tickSize: 0.25, tickVal: 1.25, topstep: true },
@@ -361,7 +603,7 @@ function mapToTopstep(hlCoin) {
 
 let DATA = [], EVENT_LOG = [], logFilter = 'all';
 const logIdSet = new Set();
-let sortKey = 'sess_priority', sortAsc = true;
+let sortKey = 'rank', sortAsc = false;
 let selectedCoin = null, chartTF = '15m', chartCandles = [], chartFvgs = [], chartSessLvls = [], chartHtfLvls = [], chartAtr = 0;
 let chartBounds = { minP: 0, maxP: 1, pad: {l:8, r:60, t:10, b:14}, W: 300, H: 240 };
 let hoverPos = null, pickMode = null;
@@ -400,6 +642,57 @@ function getActiveSessions(tsMs, profile) {
 }
 
 // Compute 15m / 1H / 4H EMA50 trend alignment (+1 up, -1 down)
+// UTC weekly extremes, confirmed 15m equal swings and untouched 4h gaps.
+function extraLevels(bars) {
+  const out=[];
+  const day=86400000, last=+bars.at(-1).t;
+  const monday=Math.floor(last/day)*day-((new Date(last).getUTCDay()+6)%7)*day;
+  const week=bars.filter(b=>b.t>=monday-7*day && b.t<monday);
+  const after=bars.filter(b=>b.t>=monday);
+  for (const high of [true,false]) {
+    const edge=b=>high ? +b.h : +b.l;
+    const sign=high?1:-1;
+    const intact=(price,rows)=>!rows.some(b=>sign*(edge(b)-price)>0);
+    if (week.length===672) {
+      const price=sign*Math.max(...week.map(b=>sign*edge(b)));
+      if (intact(price,after)) out.push({price,isHigh:high,label:high?'PWH UTC':'PWL UTC'});
+    }
+    let prev;
+    for (let i=bars.length-3;i>=Math.max(2,bars.length-192);i--) {
+      const price=edge(bars[i]);
+      if (![i-2,i-1,i+1,i+2].every(k=>sign*(price-edge(bars[k]))>0)) continue;
+      if (prev && Math.abs(price-prev)/prev<=0.0005) {
+        const level=sign*Math.max(sign*prev,sign*price);
+        if (intact(level,bars.slice(i+1))) {
+          out.push({price:level,isHigh:high,label:high?'EQH':'EQL'});
+          break;
+        }
+      }
+      prev=price;
+    }
+  }
+  const full=alignedBars(bars,16);
+  for (let i=2;i<full.length;i++) {
+    const a=full[i-2], b=full[i];
+    const high=b.h<a.l, price=high?b.h:b.l;
+    if ((high || b.l>a.h) && !bars.slice(b.endIdx15+1).some(x=>high?+x.h>=price:+x.l<=price)) {
+      out.push({price,isHigh:high,label:high?'4H FVG ↓':'4H FVG ↑',gap:true});
+    }
+  }
+  return out;
+}
+
+function alignedBars(rows,n) {
+  const out=[];
+  for (let i=0;i+n<=rows.length;i++) {
+    if (+rows[i].t%(n*900000)!==0 || rows[i+n-1].t-rows[i].t!==(n-1)*900000) continue;
+    const group=rows.slice(i,i+n);
+    out.push({h:Math.max(...group.map(b=>+b.h)),l:Math.min(...group.map(b=>+b.l)),c:+group.at(-1).c,endIdx15:i+n-1});
+    i+=n-1;
+  }
+  return out;
+}
+
 function computeMtfTrend(cs15) {
   const emaDir = (closes, span = 50) => {
     if (closes.length < 10) return 0;
@@ -408,9 +701,7 @@ function computeMtfTrend(cs15) {
     return closes[closes.length - 1] >= ema ? 1 : -1;
   };
   const c15 = cs15.map(x => parseFloat(x.c));
-  const c1h = [], c4h = [];
-  for (let i = 3; i < c15.length; i += 4) c1h.push(c15[i]);
-  for (let i = 15; i < c15.length; i += 16) c4h.push(c15[i]);
+  const c1h=alignedBars(cs15,4).map(b=>b.c), c4h=alignedBars(cs15,16).map(b=>b.c);
   return [emaDir(c15, 50), emaDir(c1h, 50), emaDir(c4h, 25)];
 }
 
@@ -438,11 +729,7 @@ function computeHtfLiquidity(cs15) {
     if (!after.some(b => parseFloat(b.h) > prevD.hi)) levels.push({ label: 'PDH', isHigh: true, price: prevD.hi, kind: 'PD' });
     if (!after.some(b => parseFloat(b.l) < prevD.lo)) levels.push({ label: 'PDL', isHigh: false, price: prevD.lo, kind: 'PD' });
   }
-  const bars4h = [];
-  for (let i = 0; i + 15 < cs15.length; i += 16) {
-    const g = cs15.slice(i, i + 16);
-    bars4h.push({ h: Math.max(...g.map(x => parseFloat(x.h))), l: Math.min(...g.map(x => parseFloat(x.l))), endIdx15: i + 15 });
-  }
+  const bars4h=alignedBars(cs15,16);
   const leg = 2;
   for (let i = leg; i < bars4h.length - leg; i++) {
     let isHi = true, isLo = true;
@@ -517,13 +804,169 @@ function renderLog() {
 }
 
 // Full 3-step LQ SessFVG engine: Breach -> Reclaim (5b) -> FVG confirmation (8b)!
+// V2: one latest confirmed setup per instrument. Freeze its target at formation.
+const M15 = 900000;
+function sessionLine(lv) {
+  return {price:lv.price, isHigh:lv.isHigh, label:lv.sess + (lv.isHigh ? ' H' : ' L')};
+}
+function captureGap(bars, i, pool, reclaim, low, high, atr) {
+  const lv = reclaim.lv, dir = lv.isHigh ? -1 : 1;
+  const history = bars.slice(0,i+1);
+  const stop = dir > 0 ? Math.min(...history.slice(lv.breachedIdx).map(b=>+b.l))
+                       : Math.max(...history.slice(lv.breachedIdx).map(b=>+b.h));
+  const ce = (low+high)/2;
+  if ((ce-stop)*dir <= 0) return null;
+  const lines = pool.filter(x=>x.breachedIdx < 0).map(sessionLine).concat(computeHtfLiquidity(history));
+  const target = lines.filter(x=>x.isHigh === (dir>0) && (x.price-+bars[i].c)*dir>0)
+                      .sort((a,b)=>dir*(a.price-b.price))[0];
+  const impulse = bars[i-1];
+  return {dir,low,high,ce,stop,target,time:+bars[i].t,session:lv.sess,
+    strong:(+impulse.c - +impulse.o)*dir >= atr,
+    overlap:isConfluent(lv.price,computeHtfLiquidity(bars.slice(0,lv.breachedIdx))),
+    fill:0,touched:false,mid:false,reacted:false,end:''};
+}
+
+function observeGap(g,h,l,close) {
+  if (g.end) return;
+  const up = g.dir>0;
+  const depth = up ? g.high-l : h-g.low;
+  g.touched ||= depth>=0;
+  g.mid ||= up ? l<=g.ce : h>=g.ce;
+  g.fill = Math.max(g.fill,Math.min(1,depth/(g.high-g.low)));
+  // OHLC cannot resolve the order of stop and target within a single bar.
+  const stopped = up ? l<=g.stop : h>=g.stop;
+  const reached = g.target && (up ? h>=g.target.price : l<=g.target.price);
+  if (stopped && reached) g.end='순서 불명';
+  else if (stopped || (close!=null && (up ? close<g.low : close>g.high))) g.end='무효';
+  else if (reached) g.end='목표 도달';
+  else if (g.mid && close!=null && (up ? close>g.high : close<g.low)) g.reacted=true;
+}
+
+function readSetup(item,gap,pool,bars,profile,old,closed) {
+  const levels = pool.filter(l=>l.breachedIdx<0).map(sessionLine).concat(item.htf_levels,extraLevels(closed));
+  const state = {levels,profile};
+  if (gap && Date.now()-gap.time-M15<=86400000) {
+    state.gap=gap;
+    state.id=[profile,item.hl_coin,gap.time,gap.dir].join('/');
+    for (const b of bars) {
+      if (+b.t>gap.time) observeGap(gap,+b.h,+b.l,+b.t<=closed.at(-1).t?+b.c:null);
+    }
+    if (old?.id===state.id) {
+      const prev=old.gap;
+      gap.fill=Math.max(gap.fill,prev.fill);
+      gap.touched ||= prev.touched;
+      gap.mid ||= prev.mid;
+      gap.end ||= prev.end;
+    }
+  }
+  const open=bars[closed.length];
+  if (open) sweepLines(state,+open.h,+open.l);
+  item.setup=state;
+  refreshSetup(item,old?.id===state.id ? old?.gap : null);
+}
+function sweepLines(state,h,l) {
+  state.levels=state.levels.filter(x=>x.gap ? (x.isHigh?h<x.price:l>x.price) : (x.isHigh ? h<=x.price : l>=x.price));
+}
+function refreshSetup(item,previous) {
+  const s=item.setup, p=item.mark_px;
+  if (!s) return;
+  sweepLines(s,p,p);
+  const g=s.gap;
+  if (!g) return;
+  const was=previous===undefined ? {...g} : previous;
+  observeGap(g,p,p,null);
+  if (g.end && item.sess_event?.type==="FVG") item.sess_event=null;
+  if (was && item.topstep && !g.end) {
+    const event=g.mid&&!was.mid ? 'CE 50% 최초 도달' : g.touched&&!was.touched ? 'FVG 첫 리테스트' : '';
+    if (event) fireBreachAlert(item.cme_sym,g.session+' '+(g.dir>0?'롱 ':'숏 ')+event,s.id+event);
+  }
+  const ratio = price=>g.target && (price-g.stop)*g.dir>0 ? (g.target.price-price)/(price-g.stop) : null;
+  s.plan=ratio(g.ce);
+  s.now=g.end ? null : ratio(p);
+  s.warn=!g.end && s.now!=null && s.now<2 && (p-g.ce)*g.dir>0;
+  const trend=item.mtf_trend;
+  s.rules=[
+    ['스윕 후 복귀',15,true],['15분 FVG',15,true],['상위 레벨 중첩',15,g.overlap],
+    ['중간 봉 몸통 ≥ 1 ATR',15,g.strong],['1H·4H 추세 일치',15,trend[1]===g.dir&&trend[2]===g.dir],
+    ['CE 도달',10,g.mid],['현재 2R 이상',15,s.now>=2]
+  ];
+  s.score=g.end ? 0 : s.rules.reduce((sum,[,w,ok])=>sum+(ok?w:0),0);
+  s.grade=g.end?'—':s.score>=90?'S':s.score>=75?'A':s.score>=60?'B':'C';
+}
+
+function stage(r) {
+  const g=r.setup?.gap, e=r.sess_event;
+  if (g && !g.end) return g.reacted?'반응 확인':g.mid?'CE 도달':g.touched?'첫 터치':'재진입 대기';
+  if (e?.type==='BREACH') return '돌파 · 복귀 대기';
+  if (e?.type==='RECLAIM') return '복귀 · FVG 대기';
+  if (g) return g.end;
+  return e?.dist<=0.5?'레벨 접근':'관찰 중';
+}
+function rank(r) {
+  return r.setup?.score || (r.sess_event?.type==='RECLAIM'?20:r.sess_event?.type==='BREACH'?10:0);
+}
+function setupRow(r) {
+  const s=r.setup,g=s?.gap;
+  if (!s) return '<span class="dim">'+(r.scanFailed?'분석 실패':'분석 중')+'</span>';
+  const tag=g&&!g.end ? `<b class="vgrade">${s.grade} ${s.score}</b> <b style="color:var(--${g.dir>0?'green':'red'})">${g.dir>0?'LONG':'SHORT'}</b> `:'';
+  const signal=r.smt?.length ? '<b class="smt">SMT '+[...new Set(r.smt.map(h=>h.high?'↓':'↑'))].join('')+'</b> ' : '';
+  return signal+tag+stage(r)+(s.warn?' <strong class="late">추격 주의</strong>':'');
+}
+const showR=n=>n==null?'—':n.toFixed(2)+'R';
+function drawSetup() {
+  const item=DATA.find(r=>r.hl_coin===selectedCoin);
+  const panel=document.getElementById('setupInfo'), map=document.getElementById('liquidity');
+  drawStory(item);
+  const s=item?.setup, g=s?.gap;
+  panel.innerHTML=item?setupRow(item):'종목 선택';
+  if (!s) map.innerHTML='';
+  if (!s) return;
+  const p=item.mark_px;
+  if (g) {
+    if (g.end && stage(item)!==g.end) panel.innerHTML+='<div class="dim">최근 FVG · '+g.end+'</div>';
+    panel.innerHTML+=`
+      <div class="vline"><span>${g.session} · ${fmtKSTShort.format(new Date(g.time+M15))} 확정</span>
+        <span>${g.end||'채움 '+Math.floor(g.fill*100)+'%'} · ${g.strong?'강한 변위':'일반 변위'}</span></div>
+      <div class="meter"><i style="width:${g.fill*100}%"></i></div>
+      <div class="vline"><span>FVG ${fmtPx(g.low)} – ${fmtPx(g.high)}</span><b>CE ${fmtPx(g.ce)}</b></div>
+      <div class="vline"><span>스윕 손절선 ${fmtPx(g.stop)}</span><span>목표 ${g.target?g.target.label+' '+fmtPx(g.target.price):'미확인'}</span></div>
+      <div class="vline ${s.warn?'late':''}"><span>CE 기준 ${showR(s.plan)}</span><b>현재 ${showR(s.now)}</b></div>`;
+    if (!g.end) panel.innerHTML+='<div class="rules">'+s.rules.map(([name,w,ok])=>`<span class="${ok?'met':'dim'}">${ok?'✓':'·'} ${name} +${w}</span>`).join('')+'</div>';
+  }
+  const sorted=[...s.levels,{price:p,label:'현재가',current:true}].sort((a,b)=>b.price-a.price);
+  const center=map.dataset.coin!==item.hl_coin;
+  map.dataset.coin=item.hl_coin;
+  map.innerHTML=sorted.map(x=>{
+    const near=!x.current && sorted.some(y=>y!==x&&!y.current&&Math.abs(y.price-x.price)/p<=0.0015);
+    const d=(x.price-p)/p*100;
+    return `<div class="mapline ${x.current?'current':near?'cluster':''}"><span>${near?'◆ ':''}${x.label}</span><b>${fmtPx(x.price)}</b><span>${x.current?'HL':(d>0?'+':'')+d.toFixed(2)+'%'}</span></div>`;
+  }).join('');
+  if (center) centerMap();
+}
+document.getElementById('mapDetails').addEventListener('toggle',centerMap);
+function centerMap(){
+  const map=document.getElementById('liquidity'), price=map.querySelector('.current');
+  if(price && map.clientHeight) map.scrollTop=Math.max(0,price.offsetTop-map.offsetTop-65);
+}
+
 function computeSessionLiquidity(cs15, profile, htfLevels, itemMeta, reclaimWait = 5, fvgWait = 8) {
   if (!cs15 || cs15.length < 40) return { levels: [], bestEvent: null };
   const states = { Asia: { key: null, hi: 0, lo: 0 }, London: { key: null, hi: 0, lo: 0 }, NY: { key: null, hi: 0, lo: 0 } };
   const pool = [];
   const cutoff24h = Date.now() - 24 * 3600 * 1000;
   let lastLowRecl = null, lastHighRecl = null;
-  let recentFvgEv = null;
+  itemMeta.journal=[];
+  function recordGap(i,reclaim,low,high){
+    const time=+cs15[i].t;
+    if(time+M15>=cutoff24h) gap=captureGap(cs15,i,pool,reclaim,low,high,atr);
+    if(!itemMeta.topstep || time+M15<cutoff24h-6*86400000) return;
+    const lv=reclaim.lv, dir=lv.isHigh?-1:1, ce=(low+high)/2;
+    const range=cs15.slice(lv.breachedIdx,i+1);
+    const stop=dir>0?Math.min(...range.map(b=>+b.l)):Math.max(...range.map(b=>+b.h));
+    if((ce-stop)*dir>0) itemMeta.journal.push(replay({time,dir,ce,stop,profile,session:lv.sess,
+      symbol:itemMeta.cme_sym.split(' ')[0],coin:itemMeta.hl_coin},cs15,i));
+  }
+  let recentFvgEv = null, gap = null;
 
   // Running ATR14 for FVG min width (0.05 * ATR like Pine Script!)
   let atr = 0;
@@ -547,7 +990,7 @@ function computeSessionLiquidity(cs15, profile, htfLevels, itemMeta, reclaimWait
     });
 
     // Step 3: Check if an FVG forms within fvgWait bars AFTER a session reclaim!
-    if (i >= 2 && atr > 0) {
+    if (i >= 2 && atr > 0 && b.t-cs15[i-2].t===2*M15) {
       const h2 = parseFloat(cs15[i-2].h), l2 = parseFloat(cs15[i-2].l);
       const bullFvg = (l > h2) && (l - h2 >= 0.05 * atr);
       const bearFvg = (h < l2) && (l2 - h >= 0.05 * atr);
@@ -555,6 +998,7 @@ function computeSessionLiquidity(cs15, profile, htfLevels, itemMeta, reclaimWait
         const ce = 0.5 * (h2 + l);
         if (b.t >= cutoff24h) addLogEntry(b.t, itemMeta.hl_coin, itemMeta.cme_sym, itemMeta.topstep, 'FVG', lastLowRecl.sess, false, ce, lastLowRecl.conf);
         if (i >= cs15.length - 4) recentFvgEv = { type: 'FVG', sess: lastLowRecl.sess, isHigh: false, price: ce, confluent: lastLowRecl.conf, dist: 0, priority: -5 };
+        recordGap(i,lastLowRecl,h2,l);
         lastLowRecl = null;
       } else if (lastLowRecl && (i - lastLowRecl.idx) > fvgWait) lastLowRecl = null;
 
@@ -562,6 +1006,7 @@ function computeSessionLiquidity(cs15, profile, htfLevels, itemMeta, reclaimWait
         const ce = 0.5 * (h + l2);
         if (b.t >= cutoff24h) addLogEntry(b.t, itemMeta.hl_coin, itemMeta.cme_sym, itemMeta.topstep, 'FVG', lastHighRecl.sess, true, ce, lastHighRecl.conf);
         if (i >= cs15.length - 4) recentFvgEv = { type: 'FVG', sess: lastHighRecl.sess, isHigh: true, price: ce, confluent: lastHighRecl.conf, dist: 0, priority: -5 };
+        recordGap(i,lastHighRecl,h,l2);
         lastHighRecl = null;
       } else if (lastHighRecl && (i - lastHighRecl.idx) > fvgWait) lastHighRecl = null;
     }
@@ -580,8 +1025,8 @@ function computeSessionLiquidity(cs15, profile, htfLevels, itemMeta, reclaimWait
           lv.consumed = true; lv.reclaimedIdx = i;
           const conf = isConfluent(lv.price, htfLevels);
           if (b.t >= cutoff24h) addLogEntry(b.t, itemMeta.hl_coin, itemMeta.cme_sym, itemMeta.topstep, 'RECLAIM', lv.sess, lv.isHigh, lv.price, conf);
-          if (lv.isHigh) lastHighRecl = { idx: i, sess: lv.sess, conf };
-          else lastLowRecl = { idx: i, sess: lv.sess, conf };
+          if (lv.isHigh) lastHighRecl = { idx: i, sess: lv.sess, conf, lv };
+          else lastLowRecl = { idx: i, sess: lv.sess, conf, lv };
         } else if (!within) lv.consumed = true;
       }
     }
@@ -604,7 +1049,7 @@ function computeSessionLiquidity(cs15, profile, htfLevels, itemMeta, reclaimWait
     activeLvls.forEach(lv => { const d = Math.abs(lv.price - curPx) / curPx * 100; if (d < minD) { minD = d; closest = lv; } });
     if (closest) best = { type: 'NEAR', sess: closest.sess, isHigh: closest.isHigh, price: closest.price, confluent: isConfluent(closest.price, htfLevels), dist: minD, priority: 20 + minD };
   }
-  return { levels: activeLvls.slice(-14), bestEvent: best };
+  return { levels: activeLvls.slice(-14), bestEvent: best, gap, pool };
 }
 
 // Topstep DLL & Tilt Guard (persisted per KST date)
@@ -658,14 +1103,14 @@ function playBeep(freq = 920) {
 function toggleAlert() {
   alertOn = !alertOn;
   const b = document.getElementById('alertBtn');
-  b.textContent = alertOn ? '🔔 돌파 알림 ON' : '🔔 돌파 알림 OFF';
+  b.textContent = alertOn ? '🔔 돌파·터치 알림 ON' : '🔔 돌파·터치 알림 OFF';
   b.className = alertOn ? 'alert-on' : '';
   if (alertOn) { playBeep(920); if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); }
 }
 
-function fireBreachAlert(cmeSym, label) {
+function fireBreachAlert(cmeSym, label, unique) {
   if (!alertOn) return;
-  const key = cmeSym + '_' + label + '_' + Math.floor(Date.now() / 300000);
+  const key = unique || cmeSym + '_' + label + '_' + Math.floor(Date.now() / 300000);
   if (alertedKeys.has(key)) return;
   alertedKeys.add(key);
   playBeep(980);
@@ -723,7 +1168,7 @@ function updateClock() {
 setInterval(updateClock, 1000); updateClock();
 
 function renderSessBadge(ev) {
-  if (!ev) return '<span style="color:var(--muted)">스캔 중...</span>';
+  if (!ev) return '<span style="color:var(--muted)">대기</span>';
   const sCls = ev.sess === 'Asia' ? 's-asia' : (ev.sess === 'London' ? 's-london' : 's-ny');
   const hl = ev.isHigh ? '고점' : '저점';
   const conf = ev.confluent ? '<span class="tag conf">💎 중첩</span>' : '';
@@ -757,17 +1202,19 @@ function updateLivePrice(item, np) {
   if (!np || np <= 0 || np === item.mark_px) return;
   const dir = np > item.mark_px ? 'up' : 'dn';
   item.mark_px = np;
+  refreshSetup(item);
   if (item.prev_px > 0) item.chg_24h_pct = (np - item.prev_px) / item.prev_px * 100;
   updateNearestHtf(item);
 
   if (item.sess_levels && item.sess_levels.length) {
     let breached = null, closest = null, minD = 999;
     for (const lv of item.sess_levels) {
-      if (lv.breachedIdx === -1 && (lv.isHigh ? (np > lv.price) : (np < lv.price))) { breached = lv; break; }
+      if (!lv.liveBreach && lv.breachedIdx === -1 && (lv.isHigh ? (np > lv.price) : (np < lv.price))) { breached = lv; break; }
       const d = Math.abs(lv.price - np) / np * 100;
       if (d < minD) { minD = d; closest = lv; }
     }
     if (breached) {
+      breached.liveBreach = true;
       const conf = isConfluent(breached.price, item.htf_levels);
       item.sess_event = { type: 'BREACH', sess: breached.sess, isHigh: breached.isHigh, price: breached.price, confluent: conf, dist: 0, priority: 0 };
       item.sess_priority = 0;
@@ -808,6 +1255,8 @@ async function pollLivePrices() {
     };
     extract(xyz, true); extract(nat, false);
     DATA.forEach(item => { if (pxMap[item.hl_coin]) updateLivePrice(item, pxMap[item.hl_coin]); });
+    renderTable();
+    if (!xyz && !nat) { document.getElementById('liveBadge').textContent='시세 지연'; return; }
     document.getElementById('liveBadge').textContent = 'LIVE 5s';
     document.getElementById('liveBadge').className = 'pill ws';
   } catch(e) {}
@@ -849,9 +1298,16 @@ function renderTable() {
   let rows = DATA.slice();
   if (scope === 'topstep') rows = rows.filter(r => r.topstep);
   if (cat !== 'all') rows = rows.filter(r => r.cat === cat);
-  if (breachOnly) rows = rows.filter(r => (r.sess_event && (r.sess_event.type !== 'NEAR' || r.sess_event.dist <= 0.5)) || r.htf_dist_pct <= 0.4);
+  if (breachOnly) rows = rows.filter(r => rank(r)>=30 || (r.sess_event && (r.sess_event.type !== 'NEAR' || r.sess_event.dist <= 0.5)) || r.htf_dist_pct <= 0.4);
 
+  const filter=document.getElementById('vfilter').value;
+  if (filter!=='all') rows=rows.filter(r=>r.setup?.gap && !r.setup.gap.end &&
+    (filter==='active'||(filter==='high' ? r.setup.score>=75 : r.setup.gap.mid)));
+  drawSetup();
+  const selected=DATA.find(r=>r.hl_coin===selectedCoin);
+  if (selected) document.getElementById("pPx").textContent=fmtPx(selected.mark_px);
   rows.sort((a, b) => {
+    if (sortKey==='rank') return (sortAsc?1:-1)*(rank(a)-rank(b)) || a.sess_priority-b.sess_priority;
     const va = a[sortKey], vb = b[sortKey];
     if (typeof va === 'string') return sortAsc ? va.localeCompare(vb) : vb.localeCompare(va);
     return sortAsc ? (va - vb) : (vb - va);
@@ -859,7 +1315,7 @@ function renderTable() {
 
   const tb = document.getElementById('tbody');
   if (!rows.length) {
-    tb.innerHTML = '<tr><td colspan="7" class="empty">조건에 맞는 Topstep 종목이 없습니다.</td></tr>';
+    tb.innerHTML = '<tr><td colspan="8" class="empty">조건에 맞는 Topstep 종목이 없습니다.</td></tr>';
   } else {
     tb.innerHTML = rows.map(r => {
       const chgCls = r.chg_24h_pct >= 0 ? 'pos' : 'neg';
@@ -870,6 +1326,7 @@ function renderTable() {
       const p100Str = pts100 >= 100 ? Math.round(pts100).toLocaleString() : (pts100 >= 1 ? (Number.isInteger(pts100) ? String(pts100) : pts100.toFixed(2)) : (pts100 >= 0.01 ? pts100.toFixed(2) : pts100.toFixed(4)));
       return '<tr class="' + cls + '" onclick="selectCoin(\'' + r.hl_coin + '\')">' +
         '<td><div class="coin-cell"><div class="coin-main">' + r.cme_sym + ' <span class="tag cat">' + r.cat + '</span></div><div class="coin-sub">' + r.name + '</div></div></td>' +
+        '<td style="text-align:left">' + setupRow(r) + '</td>' +
         '<td id="sess_' + r.hl_coin + '" style="text-align:left">' + renderSessBadge(r.sess_event) + '</td>' +
         '<td id="htf_' + r.hl_coin + '" style="text-align:left">' + renderHtfBadge(r) + '</td>' +
         '<td>' + renderMtfDots(r.mtf_trend) + '</td>' +
@@ -890,6 +1347,10 @@ async function fetchTopstepMarkets() {
   const btn = document.getElementById('refreshBtn');
   const profile = document.getElementById('sessProfile').value;
   btn.disabled = true;
+  document.getElementById('sessProfile').disabled=true;
+  document.getElementById('smtLabel').textContent='SMT · 분석 중';
+  document.getElementById('smtInfo').textContent='';
+  document.getElementById('smtList').textContent='';
   badge.textContent = '시세 수신...'; badge.className = 'pill ws';
 
   try {
@@ -915,6 +1376,7 @@ async function fetchTopstepMarkets() {
           microSym: spec.microSym, miniSym: spec.miniSym, microPt: spec.microPt, miniPt: spec.miniPt,
           tickSize: spec.tickSize, tickVal: spec.tickVal, topstep: spec.topstep,
           mark_px: px, prev_px: prev, chg_24h_pct: (px - prev) / prev * 100, vol_24h_m: vlm / 1e6,
+          setup: old?.setup?.profile===profile ? old.setup : null,
           mtf_trend: old ? old.mtf_trend : [0,0,0],
           sess_levels: old ? old.sess_levels : [], sess_event: old ? old.sess_event : null,
           sess_priority: old ? old.sess_priority : 99,
@@ -925,45 +1387,61 @@ async function fetchTopstepMarkets() {
     ingest(xyz, true); ingest(nat, false);
 
     items.sort((a, b) => (b.topstep - a.topstep) || (b.vol_24h_m - a.vol_24h_m));
+    if (!items.length) throw new Error('시세 수신 실패');
     DATA = items;
+    items.forEach(item=>refreshSetup(item));
     renderTable();
-    if (!selectedCoin && items.length) selectCoin(items[0].hl_coin);
+    if (!items.some(r=>r.hl_coin===selectedCoin) && items.length) selectCoin(items[0].hl_coin);
 
-    const now = Date.now(), start7d = now - 7 * 86400 * 1000;
+    const now = Date.now(), start14d = now - 14 * 86400 * 1000;
     for (let b = 0; b < items.length; b += 4) {
       badge.textContent = '유동성 분석 ' + Math.min(b + 4, items.length) + '/' + items.length;
       const chunk = items.slice(b, b + 4);
       await Promise.all(chunk.map(async item => {
         try {
-          const cs = await postHL({type: 'candleSnapshot', req: {coin: item.hl_coin, interval: '15m', startTime: start7d, endTime: now}});
-          if (cs && cs.length >= 96) {
+          const bars = await postHL({type: 'candleSnapshot', req: {coin: item.hl_coin, interval: '15m', startTime: start14d, endTime: now}});
+          const cs = bars.filter(b=>+b.t+M15<=now);
+          if (cs.length<96) throw new Error('15분봉 부족');
+          {
             item.mtf_trend = computeMtfTrend(cs);
             item.htf_levels = computeHtfLiquidity(cs);
             updateNearestHtf(item);
-            const { levels, bestEvent } = computeSessionLiquidity(cs, profile, item.htf_levels, item, 5, 8);
+            const { levels, bestEvent, gap, pool } = computeSessionLiquidity(cs, profile, item.htf_levels, item, 5, 8);
+            readSetup(item,gap,pool,bars,profile,item.setup,cs);
+            item.story=sessionSnapshot(pool,cs);
             item.sess_levels = levels;
-            item.sess_event = bestEvent;
+            item.sess_event = bestEvent?.type==='FVG' && item.setup?.gap?.end ? null : bestEvent;
             item.sess_priority = bestEvent ? bestEvent.priority : 99;
           }
-        } catch(e) {}
+        } catch(e) {
+          item.scanFailed=true;
+          item.setup=null;
+          console.warn(item.hl_coin,e);
+        }
       }));
       renderTable(); renderLog();
       if (b + 4 < items.length) await sleep(260);
     }
 
+    renderSMT(items);
+    saveReviews(items);
+    renderTable();
     items.forEach(r => {
-      if (r.topstep && r.sess_event && (r.sess_event.type === 'BREACH' || r.sess_event.type === 'FVG')) {
+      if (!r.scanFailed && r.topstep && r.sess_event && (r.sess_event.type === 'BREACH' || r.sess_event.type === 'FVG')) {
         fireBreachAlert(r.cme_sym, r.sess_event.type === 'FVG' ? ('🔥 ' + r.sess_event.sess + ' 스윕+FVG!') : (r.sess_event.sess + (r.sess_event.isHigh ? ' 고점 돌파!' : ' 저점 돌파!')));
       }
     });
 
-    badge.textContent = '완료 ' + fmtKSTShort.format(new Date());
-    badge.className = 'pill';
+    const failed=items.filter(r=>r.scanFailed).length;
+    badge.textContent = (failed?'분석 실패 '+failed+'개 · ':'완료 ') + fmtKSTShort.format(new Date());
+    badge.className = failed?'pill err':'pill';
     if (selectedCoin) loadCoinChart();
   } catch (err) {
     badge.textContent = '오류 (' + err.message + ')'; badge.className = 'pill err';
   } finally {
     isScanning = false; btn.disabled = false;
+    document.getElementById('sessProfile').disabled=false;
+    if(document.getElementById('smtLabel').textContent.includes('분석 중')) document.getElementById('smtLabel').textContent='SMT · 수신 실패';
   }
 }
 
@@ -1001,10 +1479,11 @@ async function loadCoinChart() {
   const item = DATA.find(x => x.hl_coin === selectedCoin);
   chartSessLvls = item && item.sess_levels ? item.sess_levels : [];
   chartHtfLvls = item && item.htf_levels ? item.htf_levels : [];
+  const requested=selectedCoin, requestedTf=chartTF;
   const now = Date.now(), hrs = chartTF === '15m' ? 30 : (chartTF === '1h' ? 120 : 400);
   try {
     const cs = await postHL({type: 'candleSnapshot', req: {coin: selectedCoin, interval: chartTF, startTime: now - hrs * 3600 * 1000, endTime: now}});
-    if (!cs || cs.length < 15) return;
+    if (requested!==selectedCoin || requestedTf!==chartTF || !cs || cs.length < 15) return;
     chartCandles = cs.slice(-90).map(x => ({ t: x.t, o: parseFloat(x.o), h: parseFloat(x.h), l: parseFloat(x.l), c: parseFloat(x.c) }));
     const n = chartCandles.length;
     let atrSum = 0;
