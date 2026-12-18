@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>HL 스캐너 V3.1 · 세션 & FVG</title>
+<title>HL 스캐너 V3.3 · 세션 & FVG</title>
 <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACh0lEQVR4AdRWTWsTURS9mVgQcZKUkCoiFjexruJOLe3ehT9AQQpSsGbjF9ZKQdy2unRji4oFu/YX6EK7ERfOoiCiqHGlaGgSXDSVNp4zTK5x5jXJZCaFhnfyzjvv5tzz3oQQS3yvVCp1Kp1OL2QymVeYf2FuRIHnQa+H9Pa1k9YAe1E8n0gkVoBLKBzHnMUcaXge9JoCX0GPORgOAO5wA+CEBWw4KLgFJN2dPrzRG5hBv7dAgS3cAI1G4zw2jlGIE0dLz4QweBbYk7pl2/YoyDSw02Oat2DhNYHTuzexkwnYE7dQZOMTcTe2J8/IkdVFtSWnpoJHEGLE4pu3jm3KFM9K0t6nfuTUVPAIbmCEN5D21rFNe3KZgJdJw+EPMECguFuh9HNNiG7rTXWRApgMw2q7M8DkVFFWP3/Tw5JTUyEEaXsDx9+UhfD7Fa9cE/yAqUxOTYUQpG2A7XxyQ0OBLZMWKDIIPQUw+Pwn1ZZfylb9j2rk1FRoIcYAg+cuS/7FVy0jp6ZCB1KefSKl/EWtIqemQgsxBshOXJXkflvLyKmpECMxBhjIBp9xq7a89FTq9brGIKemQghiDNDp87M3r0v+8EEtI6emQgjSU4Bu/b8MXxCiXX1fA7Rr3Nzb3QGGc4NCNE/Ty2zhT8EP/wfXni/J1sa/bzk5NX9d1DV78xE4fqPvczfkw/ghlcmpqRAfcYwB4vPv6OTwETzGVWx0LI2/4Df6PrJqtdpHeN8FAuP9yawQgY14hDvo/YmPQKrV6n2keRePb1cuTqVSecBKNwDIJkKMIsQ8sIl1Xwa9gXtofhoN3D7NAFjLOkLcRsEYsADhNeYy5kjD86DXIvgYeszAcB1wx18AAAD//wl+QDUAAAAGSURBVAMAKIPtlsIr8rYAAAAASUVORK5CYII=">
 <style>
 :root {
@@ -113,7 +113,9 @@ tr.row.breach-row { background: rgba(239,68,68,0.09); }
 .chart-box { position: relative; width: 100%; height: 240px; background: #101012; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; flex-shrink: 0; cursor: crosshair; }
 canvas { width: 100%; height: 100%; display: block; }
 .ohlc-hud { position: absolute; top: 5px; left: 8px; font-size: 10px; color: var(--muted); background: rgba(16,16,18,0.82); padding: 2px 6px; border-radius: 4px; pointer-events: none; font-variant-numeric: tabular-nums; }
-.chart-leg { display: flex; gap: 7px; font-size: 10px; color: var(--muted); flex-wrap: wrap; }
+.chart-leg button{padding:3px 6px;color:#aaaab0;font-size:11px}
+.chart-leg button[aria-pressed=true]{color:#93ddff;border-color:#389bcc;background:#122b3a}
+.chart-leg { display: flex; gap: 4px; font-size: 10px; color: var(--muted); flex-wrap: wrap; }
 .dot { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 3px; vertical-align: middle; }
 
 .calc { background: var(--card2); border: 1px solid var(--border); border-radius: 8px; padding: 9px 10px; display: flex; flex-direction: column; gap: 6px; }
@@ -192,13 +194,15 @@ canvas { width: 100%; height: 100%; display: block; }
 #pMeta {line-height:1.5}
 @media(max-width:1080px){.chart-box{height:195px}.panel{overflow:visible}}
 @media(max-width:480px){.res-box{padding:5px}.res-box .rv{font-size:12px}.panel{padding:8px}.p-btns button{white-space:nowrap}}
+
+#sendPlan{font-weight:700;padding:5px 10px}
 </style>
 </head>
 <body>
 
 <div class="top">
   <div class="brand">
-    <h1>HL 스캐너 V3.1 · 세션 & FVG</h1>
+    <h1>HL 스캐너 V3.3 · 세션 & FVG</h1>
     <span id="liveBadge" class="pill ws">연결 중...</span>
     <span id="apiBadge" class="pill">스캔 대기</span>
     <div class="thermo">
@@ -207,7 +211,7 @@ canvas { width: 100%; height: 100%; display: block; }
       <span>KST: <b id="tClock">-</b></span>
     </div>
   </div>
-  <div class="actions">
+  <div class="actions"><button id="openJournal">트레이딩 저널</button><button id="openPlans">매매 초안</button>
     <select id="sessProfile" onchange="fetchTopstepMarkets()" title="트레이딩뷰 LQ SessFVG 지표와 동일한 세션 기준">
       <option value="AMON" selected>AMON (서머타임 · KST)</option>
       <option value="UTC">UTC 원본</option>
@@ -325,16 +329,15 @@ canvas { width: 100%; height: 100%; display: block; }
         <button class="res-box" onclick="copyVal('tpOne')"><div class="rl">1R 익절 <span class="pos">+$200</span></div><div class="rv pos" id="tpOne">-</div></button>
         <button class="res-box" onclick="copyVal('tpThree')"><div class="rl">3R 익절 <span class="pos">+$600</span></div><div class="rv pos" id="tpThree">-</div></button>
       </div>
-      <small id="calcNote" class="dim"></small>
+      <div class="vline"><small id="calcNote" class="dim"></small><button id="sendPlan">매매일지 초안 저장 ↗</button></div>
     </section>
     <div class="tf-bar">
       <span class="dim" style="font-size:11px">차트 클릭으로 진입가 고정</span>
-      <div class="chart-leg">
-        <span><i class="dot" style="background:var(--asia)"></i>Asia</span>
-        <span><i class="dot" style="background:var(--london)"></i>Lon</span>
-        <span><i class="dot" style="background:var(--ny)"></i>NY</span>
-        <span><i class="dot" style="background:#ef4444"></i>4H</span>
-        <span><i class="dot" style="background:#a78bfa"></i>PDH/L</span>
+      <div class="chart-leg" role="group" aria-label="세 차트 수평선 표시">
+        <button data-layer="session" aria-pressed="false" title="아시아·런던·뉴욕 고저점">세션</button>
+        <button data-layer="4H" aria-pressed="false">4H 고저</button>
+        <button data-layer="PD" aria-pressed="false">전일 고저</button>
+        <button data-layer="grid" aria-pressed="false">격자</button>
       </div>
     </div>
 
@@ -1349,7 +1352,7 @@ async function fetchTopstepMarkets() {
     const ingest = (resp, isHip3) => {
       if (!resp || !resp[0]) return;
       resp[0].universe.forEach((m, i) => {
-        if (m.isDelisted) return;
+        if (m.isDelisted || !/^[a-zA-Z0-9_&:.+-]+$/.test(m.name)) return;
         const full = (isHip3 && !m.name.includes(':')) ? ('xyz:' + m.name) : m.name;
         const spec = mapToTopstep(full);
         if (!spec) return;
@@ -1451,6 +1454,19 @@ async function selectCoin(hlCoin) {
   await loadCoinChart();
 }
 
+const chartLayers=new Set();
+document.querySelectorAll('.chart-leg [data-layer]').forEach(btn=>{
+  const layer=btn.dataset.layer,key='hl.overlay.'+layer;
+  try{if(localStorage.getItem(key)==='1')chartLayers.add(layer)}catch{}
+  btn.setAttribute('aria-pressed',String(chartLayers.has(layer)));
+  btn.onclick=()=>{
+    const on=!chartLayers.has(layer);
+    if(on)chartLayers.add(layer);else chartLayers.delete(layer);
+    btn.setAttribute('aria-pressed',String(on));
+    try{localStorage.setItem(key,on?'1':'0')}catch{}
+    chartViews.forEach(v=>v.drawChart());
+  };
+});
 const chartViews=['15m','1h','4h'].map(createChart);
 function loadCoinChart(){
   const item=DATA.find(x=>x.hl_coin===selectedCoin);
@@ -1469,7 +1485,7 @@ function createChart(tf){
       chartCandles=[]; chartBounds=null; hoverPos=null;
       cv.getContext('2d').clearRect(0,0,cv.width,cv.height);
     }
-    hud.textContent='불러오는 중…';
+    hud.dataset.ready='no'; hud.textContent='불러오는 중…';
     const now=Date.now();
     try{
       const cs=await postHL({type:'candleSnapshot',req:{coin,interval:tf,startTime:now-duration*100,endTime:now}});
@@ -1496,7 +1512,7 @@ function createChart(tf){
       }
     }
     chartFvgs = chartFvgs.slice(-4);
-    hoverPos=null;
+    hoverPos=null; hud.dataset.ready='yes';
     hud.textContent=summary();
     drawChart();
     } catch(e){
@@ -1531,7 +1547,7 @@ function createChart(tf){
   ctx.strokeStyle = 'rgba(255,255,255,0.06)'; ctx.fillStyle = '#8e8e93'; ctx.font = '10px sans-serif'; ctx.textAlign = 'left';
   for (let g = 0; g <= 4; g++) {
     const p = minP + (maxP - minP) * (g / 4), y = yMap(p);
-    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+    if(chartLayers.has("grid")){ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();}
     ctx.fillText(fmtPx(p), W - pad.r + 4, y + 3);
   }
 
@@ -1541,7 +1557,18 @@ function createChart(tf){
     ctx.fillRect(x0, yTop, (W - pad.r) - x0, Math.max(2, yBot - yTop));
   });
 
-  chartHtfLvls.forEach(lv => {
+  // Prefer nearby levels, with enough space between labels on each canvas.
+  const usedY=[],seen=new Set(),last=chartCandles[n-1].c;
+  function visibleLevels(levels,group){
+    return levels.filter(l=>l.price>=minP && l.price<=maxP)
+      .sort((a,b)=>Math.abs(a.price-last)-Math.abs(b.price-last))
+      .filter(l=>{
+        const key=(group||l.kind)+':'+l.isHigh,y=yMap(l.price);
+        if(seen.has(key)||usedY.some(prev=>Math.abs(prev-y)<13))return false;
+        usedY.push(y);seen.add(key);return true;
+      });
+  }
+  visibleLevels(chartHtfLvls.filter(l=>chartLayers.has(l.kind))).forEach(lv => {
     if (lv.price < minP || lv.price > maxP) return;
     const y = yMap(lv.price), col = lv.kind === 'PD' ? '#a78bfa' : (lv.isHigh ? '#ef4444' : '#14b8a6');
     ctx.strokeStyle = col; ctx.lineWidth = 1.3;
@@ -1553,7 +1580,7 @@ function createChart(tf){
   });
 
   const sessColors = { Asia: '#14b8a6', London: '#f97316', NY: '#9ca3af' };
-  chartSessLvls.forEach(lv => {
+  if(chartLayers.has('session')) visibleLevels(chartSessLvls,'session').forEach(lv => {
     if (lv.price < minP || lv.price > maxP) return;
     const y = yMap(lv.price), col = sessColors[lv.sess] || '#9ca3af';
     ctx.strokeStyle = col; ctx.lineWidth = lv.breachedIdx !== -1 ? 1.8 : 0.9;
@@ -1614,7 +1641,7 @@ function createChart(tf){
     showToast(tf+' 진입가 고정 · '+document.getElementById('cEntry').value);
   });
   new ResizeObserver(drawChart).observe(cv);
-  return {load};
+  return {load,drawChart,ready:key=>coin===key && !!chartBounds && hud.dataset.ready==='yes'};
 }
 
 function setCalcDir(d){
@@ -1686,6 +1713,119 @@ loadDll();
 fetchTopstepMarkets();
 setInterval(pollLivePrices, 5000);
 setInterval(fetchTopstepMarkets, 120000);
+
+document.getElementById('sendPlan').onclick=async function(){
+  const item=DATA.find(r=>r.hl_coin===selectedCoin);
+  if(!item?.topstep || !item.setup || !chartViews.every(v=>v.ready(selectedCoin))) return showToast('종목 분석과 세 차트가 준비된 후 저장해 주세요.');
+  const sym=document.getElementById('cSizeMode').value==='micro'?item.microSym:item.miniSym;
+  const entry=updateCalc(), sl=document.getElementById('stopPrice').dataset.raw, tp=document.getElementById('tpThree').dataset.raw;
+  if(!entry||!sl||!tp) return showToast('진입가와 목표가를 확인하세요.');
+  const g=item.setup.gap;
+  const plan={id:crypto.randomUUID(),at:Date.now(),sym,entry,sl,tp,one:document.getElementById('tpOne').dataset.raw,
+    direction:calcDir===1?'Long':'Short',risk:riskUSD,grade:g&&!g.end?item.setup.grade:'미산정',
+    session:g?.session||item.sess_event?.sess||'미확인',stage:stage(item),
+    gap:g?[g.dir===1?'상승':'하락',g.low+'~'+g.high,'CE '+g.ce,g.end||''].join(' '):'없음',
+    smt:item.smt?.map(h=>h.name+(h.high?' 고점':' 저점')+' · '+h.swept.join('/')+' 돌파 · '+h.held.join('/')+' 유지').join(', ')||document.getElementById('smtLabel').textContent,
+    trend:item.mtf_trend.map(v=>v===1?'↑':v===-1?'↓':'—').join(' / ')};
+  const out=document.createElement('canvas'),ctx=out.getContext('2d');
+  out.width=1440;out.height=1490;ctx.fillStyle='#101012';ctx.fillRect(0,0,out.width,out.height);
+  ctx.font='bold 28px sans-serif';ctx.fillStyle='#f4d486';
+  ctx.fillText(sym+'   '+plan.direction+'    '+stamp(plan.at)+' KST   ·   HL   '+entry+'   SL '+sl+'   3R '+tp,24,43);
+  ['15m','1h','4h'].forEach((tf,i)=>{
+    ctx.fillText(tf,24,90+i*470);
+    ctx.drawImage(document.getElementById('cv-'+tf),20,100+i*470,1400,420);
+  });
+  this.disabled=true;
+  try{
+    plan.image=await new Promise(resolve=>out.toBlob(resolve,'image/png'));
+    if(!plan.image)throw Error('차트 캡처 실패');
+    await openBook(true,plan);
+  }catch(e){showToast('초안 저장 실패 · '+e.message)}
+  finally{this.disabled=false}
+};
+</script>
+<style>
+#openJournal,#sendPlan{background:#282318;border:1px solid #8e7136;color:#ffda8e}
+#bookPanel[hidden],#bookPanel [hidden]{display:none!important}
+#bookPanel{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;background:#090a0c}
+#bookPanel header{display:flex;gap:10px;padding:8px 14px;align-items:center;border-bottom:1px solid #403727;background:#111214}
+#bookPanel strong{color:#eacc8b;margin-right:auto}
+#bookPanel iframe{border:none;width:100%;flex:1}
+#bookPanel button{font-size:13px;padding:7px 11px}
+#bookSetup{margin:auto;padding:28px;max-width:430px;background:#161719;border:1px solid #58492c;border-radius:12px;line-height:1.8;color:#b4b6bc}
+#bookSetup h2{color:#f3da9b}
+#bookSetup p{margin:14px 0}
+#bookSetup label{display:inline-block;cursor:pointer;background:#edce89;color:#211909;padding:8px 16px;border-radius:6px;font-weight:bold}
+#bookMessage{color:#fac291}
+</style>
+<section id="bookPanel" hidden>
+<header><button id="closeJournal">← 스캐너</button><strong>Trading Journal</strong><button id="toBook">저널</button><button id="toPlans">매매 초안</button></header>
+<section id="bookSetup"><h2>개인 저널 연결</h2>
+<p>AMON.journal 파일을 선택하세요. 파일은 이 브라우저에서만 열리며 서버로 전송되지 않습니다. 기존 PC 거래는 저널에서 백업을 가져오세요.</p>
+<label>저널 파일 선택<input type="file" id="bookFile" hidden accept=".journal"></label>
+<p id="bookMessage" role="status"></p></section>
+<iframe id="bookFrame" title="트레이딩 저널" hidden></iframe>
+</section>
+<script>
+const openBook=(()=>{
+ const $=id=>document.getElementById(id),panel=$('bookPanel'),frame=$('bookFrame'),msg=$('bookMessage');
+ let packageBytes;
+ let pending=null,plans=false,loading=false;
+ async function verify(bytes){
+  const digest=await crypto.subtle.digest('SHA-256',bytes);
+  if(Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('')!=='0086b426943fb1b112c5131776d837f42677d855e0ea8403a0744b28e85a60ac')throw Error('이 버전에 맞는 AMON.journal 파일을 선택하세요.');
+ }
+ function cache(bytes){
+  return new Promise((ok,fail)=>{
+   const req=indexedDB.open('HLPrivateJournal',1);
+   req.onupgradeneeded=()=>req.result.createObjectStore('module');
+   req.onerror=()=>fail(req.error);
+   req.onsuccess=()=>{
+    const db=req.result,tx=db.transaction('module',bytes?'readwrite':'readonly'),s=tx.objectStore('module');
+    const r=bytes?s.put(bytes,'file'):s.get('file');
+    tx.oncomplete=()=>{db.close();ok(r.result)};
+    tx.onabort=()=>{db.close();fail(tx.error)};
+   };
+  });
+ }
+ async function show(saved,plan){
+  panel.hidden=false;plans=saved;
+  if(plan)pending=plan;
+  if(loading)return;
+  loading=true;
+  try{
+   if(!frame.contentWindow.AmonScanner){
+    packageBytes ||= await cache();
+    if(!packageBytes){msg.textContent=pending?'연결하면 방금 만든 초안이 저장됩니다.':'';return}
+    await verify(packageBytes);
+    $('bookSetup').hidden=true;frame.hidden=false;
+    await new Promise(resolve=>{frame.onload=resolve;frame.srcdoc=new TextDecoder().decode(packageBytes)});
+   }
+   const api=frame.contentWindow.AmonScanner;
+   if(!api)throw Error('저널 초기화 실패');
+   if(pending){await api.save(pending);pending=null}
+   else api.change(plans);
+  }catch(e){
+   if(frame.hidden)msg.textContent=e.message;
+   else alert(e.message);
+   pending=null;
+  }finally{loading=false}
+ }
+ $('bookFile').onchange=async e=>{
+  const file=e.target.files[0];if(!file)return;
+  e.target.value='';
+  try{
+   if(file.size>12000000)throw Error('저널 파일을 확인하세요.');
+   const bytes=await file.arrayBuffer();await verify(bytes);await cache(bytes);packageBytes=bytes;await show(plans);
+  }catch(e){msg.textContent=e.message}
+ };
+ $('closeJournal').onclick=()=>{panel.hidden=true;pending=null;if(location.hash==='#journal')history.replaceState(null,'',location.pathname+location.search)};
+ $('openJournal').onclick=$('toBook').onclick=()=>show(false);
+ $('openPlans').onclick=$('toPlans').onclick=()=>show(true);
+ if(location.hash==='#journal')show(false);
+ window.addEventListener('hashchange',()=>{if(location.hash==='#journal')show(false);else $('closeJournal').click()});
+ return show;
+})();
 </script>
 </body>
 </html>
